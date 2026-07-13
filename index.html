@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Converter">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#faf9f7">
+<title>Shop Converter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light only;
+  --bg:#faf9f7; --ink:#1c1a17; --mid:#8a847c; --faint:#c9c4bc;
+  --line:#e7e3dd; --key:#ffffff; --accent:#b3492c;
+}
+/* stay light even when the phone is in dark mode */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#faf9f7; --ink:#1c1a17; --mid:#8a847c; --faint:#c9c4bc;
+    --line:#e7e3dd; --key:#ffffff; --accent:#b3492c;
+  }
+  html,body{background:#faf9f7 !important;color:#1c1a17 !important;}
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:var(--bg);color:var(--ink);min-height:100%;}
+body{
+  background:var(--bg);color:var(--ink);min-height:100vh;
+  font-family:'Karla',-apple-system,sans-serif;font-weight:400;line-height:1.5;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+  padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:none;user-select:none;
+}
+.bgfix{position:fixed;inset:0;background:#faf9f7 !important;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px 28px;}
+
+.brand{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-bottom:18px;}
+
+/* TABS */
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:26px;}
+.tab{font-size:12.5px;font-weight:500;color:var(--mid);padding:0 0 10px;cursor:pointer;
+  border-bottom:1.5px solid transparent;margin-bottom:-1px;transition:.15s;}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink);}
+
+/* INPUT */
+.lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);font-weight:600;}
+.val{font-size:30px;font-weight:300;letter-spacing:-.01em;line-height:1.4;min-height:44px;word-break:break-word;}
+.val.dim{color:var(--faint);}
+.cursor{display:inline-block;width:1.5px;height:26px;background:var(--accent);vertical-align:-4px;
+  animation:blink 1.1s step-end infinite;margin-left:1px;}
+@keyframes blink{50%{opacity:0}}
+.entry{padding-bottom:16px;border-bottom:1px solid var(--line);}
+.hint{font-size:11.5px;color:var(--faint);margin-top:4px;}
+
+/* RESULT */
+.out{padding:22px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px;}
+.big{font-size:52px;font-weight:300;letter-spacing:-.02em;line-height:1.05;word-break:break-word;}
+.big .u{font-size:15px;font-weight:500;color:var(--mid);margin-left:8px;letter-spacing:0;}
+.secondary{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap;align-items:flex-end;}
+.d{font-size:14px;font-weight:400;color:var(--ink);}
+.d span{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-bottom:2px;}
+.err{margin-left:auto;font-size:11px;font-weight:500;color:var(--mid);}
+.err.warn{color:#a67c28;} .err.bad{color:var(--accent);}
+
+/* PRECISION */
+.prec{display:flex;gap:6px;margin-bottom:18px;}
+.p{flex:1;padding:8px 0;text-align:center;font-size:12px;font-weight:500;color:var(--mid);
+  border:1px solid var(--line);border-radius:8px;background:var(--key);cursor:pointer;transition:.15s;}
+.p.on{color:var(--ink);border-color:var(--ink);}
+
+/* BOARD FEET FIELDS */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:4px;}
+.f{background:var(--key);padding:10px 13px;cursor:pointer;}
+.f.on{background:#fff;box-shadow:inset 2px 0 0 var(--accent);}
+.f .fl{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);font-weight:600;}
+.f .fv{font-size:19px;font-weight:300;min-height:27px;}
+.f .fv em{font-style:normal;color:var(--faint);}
+.f .fv .cursor{height:17px;vertical-align:-2px;}
+.frow{display:flex;align-items:center;gap:8px;}
+.lentog{display:flex;gap:4px;margin-left:auto;}
+.lt{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:1px 6px;
+  border-radius:4px;color:var(--faint);cursor:pointer;}
+.lt.on{background:var(--ink);color:var(--bg);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.chip{font-size:11.5px;font-weight:500;color:var(--mid);background:var(--key);
+  border:1px solid var(--line);padding:5px 10px;border-radius:20px;cursor:pointer;}
+.chip:active{border-color:var(--ink);color:var(--ink);}
+.note{font-size:11.5px;color:var(--faint);margin-bottom:12px;}
+
+/* KEYPAD */
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.k{background:var(--key);border:1px solid var(--line);border-radius:10px;height:54px;
+  font-size:20px;font-weight:400;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.08s;}
+.k:active{background:#f1eeea;transform:scale(.97);}
+.k.fn{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);}
+.k.clr{color:var(--accent);}
+
+footer{text-align:center;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--faint);margin-top:26px;}
+.hide{display:none;}
+</style>
+</head>
+<body>
+<div class="bgfix"></div>
+<div class="wrap">
+  <div class="brand">Defiantly Drafted</div>
+
+  <div class="tabs">
+    <div class="tab on" id="t0" onclick="setTab(0)">mm &rarr; in</div>
+    <div class="tab" id="t1" onclick="setTab(1)">in &rarr; mm</div>
+    <div class="tab" id="t2" onclick="setTab(2)">Fractions</div>
+    <div class="tab" id="t3" onclick="setTab(3)">Board ft</div>
+  </div>
+
+  <!-- MM -> IN -->
+  <div id="pane0">
+    <div class="entry">
+      <div class="lab">Millimeters</div>
+      <div class="val" id="mDisp">0<span class="cursor"></span></div>
+    </div>
+    <div class="out">
+      <div class="lab">Inches</div>
+      <div class="big" id="mBig">0<span class="u">in</span></div>
+      <div class="secondary">
+        <div class="d" id="mDec"><span>Decimal</span>0.000&Prime;</div>
+        <div class="d" id="mFeet"><span>Feet + in</span>0&Prime;</div>
+        <div class="err" id="mErr">on the tick</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN -> MM -->
+  <div id="pane1" class="hide">
+    <div class="entry">
+      <div class="lab">Inches</div>
+      <div class="val" id="iDisp">0<span class="cursor"></span></div>
+      <div class="hint">3 1/2 &middot; 7/8 &middot; 3.5 &middot; 5&prime; 3 1/2</div>
+    </div>
+    <div class="out">
+      <div class="lab">Millimeters</div>
+      <div class="big" id="iBig">0<span class="u">mm</span></div>
+      <div class="secondary">
+        <div class="d" id="iCm"><span>Centimeters</span>0.00 cm</div>
+        <div class="d" id="iDec"><span>Decimal in</span>0.000&Prime;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRACTIONS -->
+  <div id="pane2" class="hide">
+    <div class="entry">
+      <div class="lab">Decimal inches</div>
+      <div class="val" id="fDisp">0<span class="cursor"></span></div>
+      <div class="hint">4.7638 &rarr; nearest tape mark</div>
+    </div>
+    <div class="out">
+      <div class="lab">Tape measure</div>
+      <div class="big" id="fBig">0<span class="u">in</span></div>
+      <div class="secondary">
+        <div class="d" id="fMM"><span>Millimeters</span>0 mm</div>
+        <div class="d" id="fFeet"><span>Feet + in</span>0&Prime;</div>
+        <div class="err" id="fErr">on the tick</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOARD FEET -->
+  <div id="pane3" class="hide">
+    <div class="chips">
+      <div class="chip" onclick="quickT('1')">4/4</div>
+      <div class="chip" onclick="quickT('1 1/4')">5/4</div>
+      <div class="chip" onclick="quickT('1 1/2')">6/4</div>
+      <div class="chip" onclick="quickT('2')">8/4</div>
+      <div class="chip" onclick="quickT('3')">12/4</div>
+    </div>
+    <div class="fields">
+      <div class="f on" id="fT" onclick="setField('t')">
+        <div class="fl">Thickness (in)</div><div class="fv" id="vT"><em>0</em></div>
+      </div>
+      <div class="f" id="fW" onclick="setField('w')">
+        <div class="fl">Width (in)</div><div class="fv" id="vW"><em>0</em></div>
+      </div>
+      <div class="f" id="fL" onclick="setField('l')">
+        <div class="frow"><div class="fl">Length</div>
+          <div class="lentog">
+            <div class="lt on" id="ltIn" onclick="setLen('in',event)">in</div>
+            <div class="lt" id="ltFt" onclick="setLen('ft',event)">ft</div>
+          </div>
+        </div>
+        <div class="fv" id="vL"><em>0</em></div>
+      </div>
+      <div class="f" id="fQ" onclick="setField('q')">
+        <div class="fl">Quantity</div><div class="fv" id="vQ"><em>1</em></div>
+      </div>
+      <div class="f" id="fP" onclick="setField('p')" style="grid-column:span 2">
+        <div class="fl">Price per board foot</div><div class="fv" id="vP"><em>0.00</em></div>
+      </div>
+    </div>
+    <div class="note">Tap a field, then type. Fractions welcome.</div>
+    <div class="out">
+      <div class="lab">Board feet</div>
+      <div class="big" id="bBig">0.00<span class="u">bf</span></div>
+      <div class="secondary">
+        <div class="d" id="bEach"><span>Per piece</span>0.00 bf</div>
+        <div class="d" id="bCost"><span>Cost</span>&mdash;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prec" id="precRow">
+    <div class="p" onclick="setPrec(8,this)">1/8</div>
+    <div class="p on" onclick="setPrec(16,this)">1/16</div>
+    <div class="p" onclick="setPrec(32,this)">1/32</div>
+    <div class="p" onclick="setPrec(64,this)">1/64</div>
+  </div>
+
+  <div class="pad">
+    <div class="k" onclick="key('7')">7</div>
+    <div class="k" onclick="key('8')">8</div>
+    <div class="k" onclick="key('9')">9</div>
+    <div class="k fn clr" onclick="clr()">Clear</div>
+    <div class="k" onclick="key('4')">4</div>
+    <div class="k" onclick="key('5')">5</div>
+    <div class="k" onclick="key('6')">6</div>
+    <div class="k fn" onclick="back()">&#9003;</div>
+    <div class="k" onclick="key('1')">1</div>
+    <div class="k" onclick="key('2')">2</div>
+    <div class="k" onclick="key('3')">3</div>
+    <div class="k" onclick="key('/')">/</div>
+    <div class="k" onclick="key('0')">0</div>
+    <div class="k" onclick="key('.')">.</div>
+    <div class="k" onclick="key(&quot;'&quot;)">&prime;</div>
+    <div class="k fn" onclick="key(' ')">space</div>
+  </div>
+
+  <footer>Austin, TX</footer>
+</div>
+
+<script>
+var tab=0, prec=16, lenUnit='in', field='t';
+var buf={m:'',i:'',f:'',t:'',w:'',l:'',q:'',p:''};
+
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function parse(s){
+  s=(s||'').trim().replace(/-/g,' ');
+  if(!s) return 0;
+  var ft=0, m=s.match(/^([\d.]+)'\s*(.*)$/);
+  if(m){ ft=parseFloat(m[1])||0; s=m[2].trim(); }
+  var inch=0;
+  if(s){
+    var a=s.match(/^([\d.]+)\s+(\d+)\/(\d*)$/);
+    if(a){ inch=(parseFloat(a[1])||0)+(parseFloat(a[2])||0)/(parseFloat(a[3])||1); }
+    else{
+      var b=s.match(/^(\d+)\/(\d*)$/);
+      inch = b ? (parseFloat(b[1])||0)/(parseFloat(b[2])||1) : (parseFloat(s)||0);
+    }
+  }
+  return ft*12 + inch;
+}
+function toFrac(inches,d){
+  var neg=inches<0; inches=Math.abs(inches);
+  var w=Math.floor(inches), n=Math.round((inches-w)*d);
+  if(n===d){ w++; n=0; }
+  var txt;
+  if(n===0){ txt=w+''; }
+  else{ var g=gcd(n,d); txt=(w>0? w+' ':'')+(n/g)+'/'+(d/g); }
+  return {txt:(neg?'-':'')+txt, value:(neg?-1:1)*(w+n/d)};
+}
+function fmtFeet(inches,d){
+  if(inches<12) return toFrac(inches,d).txt+'\u2033';
+  var ft=Math.floor(inches/12), f=toFrac(inches-ft*12,d);
+  if(f.value>=12){ ft++; f={txt:'0',value:0}; }
+  return ft+'\u2032 '+f.txt+'\u2033';
+}
+function setErr(el,diffMM){
+  var a=Math.abs(diffMM);
+  if(a<0.005){ el.className='err'; el.textContent='on the tick'; return; }
+  el.textContent=(diffMM>0?'+':'\u2212')+a.toFixed(2)+' mm off tick';
+  el.className='err '+(a<0.20?'':a<0.60?'warn':'bad');
+}
+function show(s,ph){ return s===''? '<em>'+(ph||'0')+'</em>' : s.replace(/ /g,'&nbsp;'); }
+function cursorIf(f){ return field===f? '<span class="cursor"></span>' : ''; }
+function E(id){ return document.getElementById(id); }
+function disp(id,s){
+  var el=E(id);
+  el.className = 'val' + (s===''?' dim':'');
+  el.innerHTML = (s===''?'0':s.replace(/ /g,'&nbsp;')) + '<span class="cursor"></span>';
+}
+
+function render(){
+  disp('mDisp',buf.m);
+  var inches=parse(buf.m)/25.4, mf=toFrac(inches,prec);
+  E('mBig').innerHTML=mf.txt+'<span class="u">in</span>';
+  E('mDec').innerHTML='<span>Decimal</span>'+inches.toFixed(3)+'\u2033';
+  E('mFeet').innerHTML='<span>Feet + in</span>'+fmtFeet(inches,prec);
+  setErr(E('mErr'),(inches-mf.value)*25.4);
+
+  disp('iDisp',buf.i);
+  var iv=parse(buf.i), mm=iv*25.4;
+  E('iBig').innerHTML=(Math.round(mm*100)/100)+'<span class="u">mm</span>';
+  E('iCm').innerHTML='<span>Centimeters</span>'+(mm/10).toFixed(2)+' cm';
+  E('iDec').innerHTML='<span>Decimal in</span>'+iv.toFixed(3)+'\u2033';
+
+  disp('fDisp',buf.f);
+  var fv=parse(buf.f), ff=toFrac(fv,prec);
+  E('fBig').innerHTML=ff.txt+'<span class="u">in</span>';
+  E('fMM').innerHTML='<span>Millimeters</span>'+(Math.round(fv*25.4*100)/100)+' mm';
+  E('fFeet').innerHTML='<span>Feet + in</span>'+fmtFeet(fv,prec);
+  setErr(E('fErr'),(fv-ff.value)*25.4);
+
+  E('vT').innerHTML=show(buf.t)+cursorIf('t');
+  E('vW').innerHTML=show(buf.w)+cursorIf('w');
+  E('vL').innerHTML=show(buf.l)+cursorIf('l');
+  E('vQ').innerHTML=show(buf.q,'1')+cursorIf('q');
+  E('vP').innerHTML=show(buf.p,'0.00')+cursorIf('p');
+  var T=parse(buf.t), W=parse(buf.w), L=parse(buf.l)*(lenUnit==='ft'?12:1);
+  var Q=buf.q===''?1:(parse(buf.q)||1), P=parse(buf.p);
+  var each=(T*W*L)/144, total=each*Q;
+  E('bBig').innerHTML=total.toFixed(2)+'<span class="u">bf</span>';
+  E('bEach').innerHTML='<span>Per piece \u00d7 '+Q+'</span>'+each.toFixed(2)+' bf';
+  E('bCost').innerHTML='<span>Cost</span>'+(P>0?'$'+(total*P).toFixed(2):'\u2014');
+}
+
+function cur(){ return tab===0?'m' : tab===1?'i' : tab===2?'f' : field; }
+function key(c){
+  var k=cur(), s=buf[k];
+  if(c==='.' && /[.\/][^ ]*$/.test(s)) return;
+  if(c==='/' && (s.indexOf('/')>-1 || s==='' || s.slice(-1)==='.')) return;
+  if(c===' ' && (s==='' || s.slice(-1)===' ' || s.indexOf('/')>-1)) return;
+  if(c==="'" && (s==='' || s.indexOf("'")>-1 || s.indexOf('/')>-1)) return;
+  if(s.length>13) return;
+  buf[k]=s+c; render();
+}
+function back(){ var k=cur(); buf[k]=buf[k].slice(0,-1); render(); }
+function clr(){ var k=cur(); buf[k]=''; render(); }
+
+function setTab(i){
+  tab=i;
+  for(var j=0;j<4;j++){
+    E('t'+j).className='tab'+(j===i?' on':'');
+    E('pane'+j).className=(j===i?'':'hide');
+  }
+  E('precRow').className='prec'+(i===1||i===3?' hide':'');
+  render();
+}
+function setPrec(d,el){
+  prec=d;
+  var ps=document.querySelectorAll('.p');
+  for(var i=0;i<ps.length;i++){ ps[i].className='p'; }
+  el.className='p on'; render();
+}
+function setField(f){
+  field=f;
+  var map={t:'fT',w:'fW',l:'fL',q:'fQ',p:'fP'};
+  for(var k in map){ E(map[k]).className='f'+(k===f?' on':''); }
+  render();
+}
+function setLen(u,e){
+  e.stopPropagation(); lenUnit=u;
+  E('ltIn').className='lt'+(u==='in'?' on':'');
+  E('ltFt').className='lt'+(u==='ft'?' on':'');
+  render();
+}
+function quickT(v){ buf.t=v; setField('t'); }
+
+/* beat any host/system dark theme that gets injected after our styles */
+(function forceLight(){
+  var d=document.documentElement, b=document.body;
+  d.style.setProperty('background','#faf9f7','important');
+  d.style.setProperty('color','#1c1a17','important');
+  d.style.setProperty('color-scheme','light','important');
+  b.style.setProperty('background','#faf9f7','important');
+  b.style.setProperty('color','#1c1a17','important');
+})();
+
+setTab(0);
+
+/* offline: register the service worker (no-op when opened as a local file) */
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
