@@ -1,40 +1,35 @@
 # Shop Converter
 
-A one-page shop tool for the phone. Millimeters, inches, tape-measure fractions,
-and board feet. No dependencies, no build step, no network once it's loaded.
+A one-page measurement and calculator app for the wood shop. No dependencies, no
+build step, and it works with the wifi off.
 
-## Tabs
+## Tools
 
-- **mm → in** — millimeters in, nearest tape fraction out, plus decimal and feet+inches.
-- **in → mm** — accepts `3 1/2`, `7/8`, `3.5`, or `5' 3 1/2`.
-- **Fractions** — decimal inches → the nearest mark on the tape.
-- **Board ft** — T × W × L ÷ 144, times quantity, with optional $/bf.
+- **Converter**: mm, cm, inches and feet, any format in, every format out, with quick-add buttons
+- **Tape calculator**: + − × ÷ with fractions, feet and mm mixed together
+- **Equal spacing**, **Divide and center**, **Angles** (miters, tapers, square check)
+- **CNC feeds**: SpeTool's charts built in, plus any other bit: feed, chip load, stepover, passes, ball nose ridge height
+- **Laser**: saved settings and job time
+- **Board feet**: waste, saved species prices, running tally
+- **Wood movement**: chart of seasonal change by species
+- **Shop charts**: drill bits, screw holes, lumber sizes
 
-Precision selector covers 1/8, 1/16, 1/32, 1/64. The "off tick" readout tells you how
-far the true measurement falls from the nearest fraction — useful when a metric plan
-lands between marks.
+## Update it on GitHub
 
-## Deploy (GitHub Pages)
+1. Open the `shop-converter` repo, then Add file → Upload files.
+2. Upload every file in this folder, icons included, over the old ones. Commit.
+3. Wait a minute, then open the app twice. The first open downloads the new
+   version and the second one shows it.
 
-1. New repo: `shop-converter`. Public.
-2. Upload every file in this folder to the repo root.
-3. Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `root`. Save.
-4. Wait a minute, then open `https://<username>.github.io/shop-converter/` on the phone.
-5. Safari → Share → **Add to Home Screen**.
+You no longer need to change the cache name when you edit `index.html`.
 
-It installs standalone: no browser chrome, own icon, works with the wifi off.
+## Where the numbers come from
 
-## Files
+- Wood movement: USDA Wood Handbook, Table 13-5. Mesquite, padauk and purpleheart
+  flatsawn figures are from the NWFA. Imported quartersawn figures are approximate.
+- SpeTool bits: SpeTool's own feed and speed charts (spetools.com).
+- Other bits, chip load: Freud's solid carbide chart. Slowing down for deep passes: Amana Tool.
+- Screw holes: McFeely's drilling chart.
 
-| File | Purpose |
-|---|---|
-| `index.html` | The whole app — markup, styles, logic. |
-| `manifest.webmanifest` | Name, icons, standalone display. |
-| `sw.js` | Service worker. Caches everything for offline use. |
-| `icon-*.png` | Home screen and install icons. |
-| `make_icons.py` | Regenerates the icons if the look changes. |
-
-## After you edit index.html
-
-Bump `CACHE` in `sw.js` (e.g. `shop-converter-v2`). Otherwise the installed app keeps
-serving the cached old copy and your changes won't show up.
+Everything you save (history, prices, tally, laser settings) stays in the browser on
+that device. Clearing site data erases it.

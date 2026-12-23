@@ -1,35 +1,39 @@
-/* Shop Converter — offline cache.
-   Bump CACHE when you change index.html, or the old copy will keep serving. */
-const CACHE = 'shop-converter-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-180.png',
-  './icon-192.png',
-  './icon-512.png'
-];
+/* Shop Converter: offline cache.
+   Opens instantly from the saved copy, then checks for a newer one in the
+   background. After you upload changes, open the app twice to see them. */
+const PREFIX = 'shop-converter-';
+const CACHE = PREFIX + 'v2';
+const CORE = ['./', './index.html'];
+const EXTRA = ['./manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
+    // A missing icon must never break offline mode.
+    await Promise.allSettled(EXTRA.map(u => c.add(u)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  // Only clear this app's old caches. Every app on alexbuildswood.github.io
+  // shares one storage space, so deleting the rest would break the others.
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-/* Cache-first: the shop has bad wifi and this app never needs the network. */
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match('./index.html')))
-  );
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(e.request, { ignoreSearch: true });
+    const fresh = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
+    try { return await fresh; }
+    catch (err) { return (e.request.mode === 'navigate' && await c.match('./index.html')) || Response.error(); }
+  })());
 });
