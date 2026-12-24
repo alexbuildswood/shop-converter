@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop Converter</title>
-<meta name="claude:search" content="A phone-sized woodworking calculator: unit converter, fraction tape calculator, board feet, equal spacing, dividing, angles, CNC feeds including SpeTool bits, laser time, wood movement, and drill, screw and lumber charts. Light layout with a yellow tape measure and a large keypad.">
+<meta name="claude:search" content="A phone-sized woodworking calculator and measurement notebook with bottom tabs: saved measurements by project, unit converter, fraction tape calculator, board feet, equal spacing, dividing, angles, CNC feeds including SpeTool bits, laser time, wood movement, and drill, screw and lumber charts. Light layout with a yellow tape measure and a large keypad.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;gap:4px;padding:6px 12px;flex:none}
+header{display:flex;align-items:center;gap:4px;padding:6px 12px;min-height:56px;flex:none}
 header h1{flex:1;font-size:19px;font-weight:600;letter-spacing:-.01em;padding-left:4px}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
 .ib:active{background:#efebe5}
@@ -88,7 +88,7 @@ tr.hit td{background:#fbeebf;font-weight:600}
 .gc button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .gc svg{width:100%;height:auto;margin-bottom:8px}.gc b{font-weight:600}.gc span{font-size:14px;color:var(--mid);line-height:1.35}
 /* dock */
-#dock{flex:none;background:#f1ede6;border-top:1px solid var(--line);padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+#dock{flex:none;background:#f1ede6;border-top:1px solid var(--line);padding:0 10px 8px}
 #res{display:flex;align-items:center;min-height:66px;gap:2px}
 #res .o{flex:1;padding:4px 0 4px 6px}
 #res .o span{display:block;font-size:13px;color:var(--mid);line-height:1.25}
@@ -106,11 +106,29 @@ tr.hit td{background:#fbeebf;font-weight:600}
 .pad.quick button{height:44px;font-size:16px;font-weight:600;background:var(--tape);border-color:#dcae22;letter-spacing:-.02em}
 .pad.quick button:active{background:#dcae22}
 .pad button:disabled{opacity:.35}
+#tabs{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;background:var(--key);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
+#tabs button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:500;color:var(--mid);border-radius:10px;white-space:nowrap}
+#tabs button[aria-current]{color:var(--accent);font-weight:700}
+.typing #dock,.typing #tabs{display:none}
+textarea{width:100%;min-height:200px;padding:12px;background:var(--key);border:1px solid var(--line);border-radius:10px;font:16px/1.5 Karla,sans-serif;color:var(--ink);resize:vertical}
+.lab{display:block;font-size:14px;color:var(--mid);margin:10px 0}.lab input,.lab select{margin:4px 0 0;color:var(--ink)}
+.proj{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:10px;background:var(--key);border:1px solid var(--line);border-radius:12px;min-height:64px}
+.proj div{flex:1}.proj b{font-weight:600;font-size:17px}.proj small{display:block;font-size:14px;color:var(--mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.m .ck{width:44px;height:56px;margin-left:-8px;display:grid;place-items:center;flex:none}
+.m .ck i{width:24px;height:24px;border:2px solid #a29a8f;border-radius:7px;display:grid;place-items:center;color:#fff}
+.m .ck[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
+.m .bd{flex:1;padding:10px 0 10px 4px}.m .bd span{display:block;font-size:14px;color:var(--mid)}
+.m .bd b{display:block;font-size:22px;font-weight:500;line-height:1.25}.m .bd b.txt{font-size:17px}
+.m.done .bd b{text-decoration:line-through;color:var(--mid);font-weight:400}
+.empty{padding:28px 6px 8px;text-align:center}.empty b{font-size:20px;font-weight:600}.empty p{color:var(--mid);margin:6px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#faf9f7;padding:9px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .15s;pointer-events:none;max-width:88%}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
-@media(max-height:640px){.pad button{height:40px}.pad.ops button{height:36px}.pad.quick button{height:38px}#res{min-height:56px}}
+@media(max-height:640px){#tabs button{height:44px}#tabs svg{display:none}.pad button{height:40px}.pad.ops button{height:36px}.pad.quick button{height:38px}#res{min-height:56px}}
 @media(max-width:350px){.pad.quick button{font-size:14px}}
+@media(max-height:480px) and (orientation:landscape){#app{max-width:none;display:grid;grid-template:auto minmax(0,1fr) auto/1fr 1fr;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#dock{grid-area:1/2/3/3;overflow-y:auto}#tabs{grid-column:1/-1}#app:has(#dock[hidden]) main,#app:has(#dock[hidden]) header,.typing main,.typing header{grid-column:1/-1}#res{min-height:46px}.pad button{height:38px}#tabs button{height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -119,6 +137,7 @@ tr.hit td{background:#fbeebf;font-weight:600}
   <header id="hd"></header>
   <main id="mn"></main>
   <div id="dock" hidden></div>
+  <nav id="tabs" aria-label="Main"></nav>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -230,7 +249,7 @@ const QTR=[['4/4','1','13/16'],['5/4','1 1/4','1 1/16'],['6/4','1 1/2','1 5/16']
 
 /* ============ saved state ============ */
 const KEY='shop-converter.v2';
-const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,
+const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,proj:[],curP:'',draft:null,
   laser:[{n:'Cut 1/16″ basswood ply',m:'cut',s:450,p:100,x:1,i:''},{n:'Photo engraving, Jarvis dither',m:'engrave',s:2000,p:60,x:1,i:.1}]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -350,6 +369,10 @@ wood:{n:'Wood movement',d:'How much each species moves',g:'Reference',ic:'M4 6h1
     <p class="note">Held at the center, each side moves half. Finish slows it but doesn’t stop it.${q?' There’s no published quartersawn figure for mesquite.':''}</p>
     <p class="note">USDA Wood Handbook, with NWFA figures for mesquite, padauk and purpleheart. Imported quartersawn figures are approximate.</p>`;
   }},
+size:{n:'New measurement',hide:1,back:()=>S.draft&&S.draft.from||(S.curP?'project':'sizes'),
+  fields:[L('a','Size or length',{one:1}),L('b','Width',{ph:'optional'}),L('c','Thickness',{ph:'optional'})],
+  run(v,o,raw){return {label:'Save to '+esc(draftProj()),big:[dimText(['a','b','c'].map(k=>raw[k]).filter(Boolean)),'']};},
+  after:sizeExtra},
 ref:{n:'Shop charts',d:'Drill bits, screws, lumber',g:'Reference',ic:'M5 4h14v16H5zM5 9h14M5 14h14M11 4v16',
   opts:[{k:'t',c:[['bit','Drill bits'],['screw','Screws'],['lum','Lumber']]}],
   fields:[L('x','Find a bit for this size',{one:1,if:o=>o.t==='bit'})],
@@ -387,7 +410,7 @@ const poly=n=>{const p=(r)=>[...Array(n)].map((_,i)=>{const a=(i+.5)/n*2*Math.PI
 const homeTape=()=>{let g='';for(let i=0;i<=80;i++){const X=22+i*4,h=i%16?i%8?i%4?i%2?8:12:18:25:36;g+=`<path d="M${X} 0v${h}" stroke="#1c1a17" stroke-width="${i%8?.8:1.4}"/>`;if(i%16===0&&i)g+=`<text x="${X-4}" y="37" text-anchor="end" font-size="17" font-weight="700" fill="#1c1a17">${i/16}</text>`;}
   return `<svg class="tape" viewBox="0 0 340 46" aria-hidden="true"><rect x="18" width="322" height="42" fill="#f5c638"/>${g}<path d="M14 0h10v42h-6v4h-4z" fill="#8d8a85"/></svg>`;};
 const I=(d,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const STAR='M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z', X_='M6 6l12 12M18 6L6 18';
+const BACK='M15 5l-7 7 7 7', STAR='M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z', X_='M6 6l12 12M18 6L6 18';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ============ app ============ */
@@ -425,16 +448,18 @@ const precRow=()=>`<div class="ol">Round to nearest</div><div class="seg">${[8,1
 
 function draw(top){
   save();
-  const tool=T[cur], M=$('mn'), D=$('dock');
+  const tool=T[cur], M=$('mn'), D=$('dock'); tabs(); $('app').classList.remove('typing');
+  if(cur==='sizes'||cur==='project'){ D.hidden=true; sizesView(M); if(top)M.scrollTop=0; return; }
   if(cur==='home'||cur==='history'){
     D.hidden=true;
-    $('hd').innerHTML=cur==='home'?`<h1>Shop Converter</h1><button class="tb" data-a="go" data-x="history">History</button>`:`<button class="ib" data-a="go" data-x="home" aria-label="Back">${I('M15 5l-7 7 7 7')}</button><h1>History</h1>`;
+    $('hd').innerHTML=cur==='home'?`<h1>Shop tools</h1><button class="tb" data-a="go" data-x="history">History</button>`:`<button class="ib" data-a="go" data-x="home" aria-label="Back">${I('M15 5l-7 7 7 7')}</button><h1>History</h1>`;
     M.innerHTML=cur==='home'?home():history_(); if(top)M.scrollTop=0; return;
   }
   const {v,o}=st(), pin=S.pins.includes(cur);
-  $('hd').innerHTML=`<button class="ib" data-a="go" data-x="home" aria-label="All tools">${I('M15 5l-7 7 7 7')}</button><h1>${tool.n}</h1><button class="ib" data-a="pin" aria-pressed="${pin}" aria-label="Pin to top of home">${I(STAR,pin?'full':'')}</button>`;
+  $('hd').innerHTML=(TAB.includes(cur)?'':`<button class="ib" data-a="go" data-x="${tool.back?tool.back():'home'}" aria-label="Back">${I(BACK)}</button>`)+`<h1>${cur==='size'&&S.draft&&S.draft.id?'Edit measurement':tool.n}</h1>`+(TAB.includes(cur)||tool.hide?'':`<button class="ib" data-a="pin" aria-pressed="${pin}" aria-label="Pin to top of tools">${I(STAR,pin?'full':'')}</button>`);
   if(form){D.hidden=true;M.innerHTML=form.html;if(top)M.scrollTop=0;return;}
   let h='',r;
+  if(cur==='size'&&!S.draft) newDraft();
   if(cur==='calc'){ r=calcView(); h=r.html; }
   else{
     const fs=seen(); if(!fs.find(f=>f.k===act)) act=fs[0]?.k||null;
@@ -461,9 +486,9 @@ function dock(r){
   const k=(c,l,cl='',x='')=>`<button class="${cl}" data-a="key" data-x="${c}" ${x}>${l}</button>`;
   const names={'space':' aria-label="Space"'};
   D.innerHTML=`<div id="res"><button class="o" data-a="copy" data-x="${ok?esc((r.big[0]+' '+r.big[1]).trim()):''}" aria-live="polite"><span class="${r.err?'warn':''}">${r.err||r.label||(r.idle?'Fill in the fields':'')}</span><b class="${txt.length>11?'long':''}">${txt}${ok&&r.big[1]?`<small>${r.big[1]}</small>`:''}</b></button>
-   ${ok&&cur!=='calc'?'<button class="tb" data-a="save">Save</button>':''}<button class="tb" data-a="pad" aria-label="${S.pad?'Hide':'Show'} keypad">${I(S.pad?'M6 9l6 6 6-6':'M6 15l6-6 6 6')}</button></div>`+(S.pad?
+   ${ok?`<button class="tb" data-a="${cur==='size'?'sizesave':cur==='calc'||cur==='convert'?'keep':'save'}">Save</button>`:''}<button class="tb" data-a="pad" aria-label="${S.pad?'Hide':'Show'} keypad">${I(S.pad?'M6 9l6 6 6-6':'M6 15l6-6 6 6')}</button></div>`+(S.pad?
    (cur==='calc'?`<div class="pad ops">${['+','−','×','÷','(',')'].map(c=>k(c,c)).join('')}</div>`:'')+
-   (cur==='calc'||cur==='convert'?`<div class="pad quick" role="group" aria-label="Quick add">${QUICK[quickSet()].map(q=>`<button data-a="quick" data-x="${q}" aria-label="Add ${q}">${quickSet()==='in'?q:'+'+q}</button>`).join('')}</div>`:'')+
+   (cur==='calc'||cur==='convert'||cur==='size'?`<div class="pad quick" role="group" aria-label="Quick add">${QUICK[quickSet()].map(q=>`<button data-a="quick" data-x="${q}" aria-label="Add ${q}">${quickSet()==='in'?q:'+'+q}</button>`).join('')}</div>`:'')+
    `<div class="pad">${k('7',7)}${k('8',8)}${k('9',9)}${k('back',I('M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4'),'s','aria-label="Delete"')}${k('clear','Clear','s c')}
    ${k('4',4)}${k('5',5)}${k('6',6)}${k('/','/','',dis+' aria-label="Fraction slash"')}${k(' ','space','s',dis)}
    ${k('1',1)}${k('2',2)}${k('3',3)}${k("'",'ft ′','s',dis+' aria-label="Feet"')}${k('mm','mm','s',dis)}
@@ -518,7 +543,7 @@ function quick(x){
 function press(c){
   const f=field(); if(!f) return; const v=st().v;
   if(c==='next'){
-    if(cur==='calc') return equals(); if(cur==='convert') return saveHist();
+    if(cur==='calc') return equals(); if(cur==='convert') return A.keep();
     const fs=seen(); act=fs[(fs.findIndex(x=>x.k===act)+1)%fs.length].k; return draw();
   }
   if(c==='back'&&undoQ&&undoQ.k===cur+f.k&&undoQ.s===v[f.k]) v[f.k]=undoQ.was; else v[f.k]=type(v[f.k]||'',c,f.t);
@@ -568,7 +593,17 @@ function priceForm(){
 }
 document.addEventListener('submit',e=>{
   e.preventDefault(); const g=i=>$(i).value.trim(), num=i=>{const n=Number(g(i));return g(i)&&n>0?n:NaN;};
+  if(form.kind==='paste'){
+    const it=readNotes($('fta').value), n=g('fn')||'My notes'; if(!it.length) return $('ferr').textContent='Paste at least one line';
+    let p=S.proj.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!p){p={id:uid(),n,items:[]};S.proj.unshift(p);}
+    if(it.length>1&&!it[0].d.length&&it[0].n.toLowerCase()===p.n.toLowerCase()) it.shift();
+    p.items.push(...it); S.curP=p.id; form=null; go('project'); return toast('Added '+it.length);
+  }
   if(!g('fn')) return $('ferr').textContent='Give it a name';
+  if(form.kind==='proj'){
+    const n=g('fn'); if(S.proj.some(x=>x.id!==form.id&&x.n.toLowerCase()===n.toLowerCase())) return $('ferr').textContent='You already have a project with that name';
+    if(form.id) proj(form.id).n=n; else {const p={id:uid(),n,items:[]};S.proj.unshift(p);S.curP=p.id;} form=null; go('project'); return;
+  }
   if(form.kind==='price'){
     const p=num('fp'); if(isNaN(p)) return $('ferr').textContent='Enter a price above 0';
     const n=g('fn'); S.prices=S.prices.filter(x=>x.n.toLowerCase()!==n.toLowerCase()).concat({n,p}).sort((a,b)=>a.n.localeCompare(b.n)); st().v.p=String(p); st().sp=n;
@@ -580,15 +615,97 @@ document.addEventListener('submit',e=>{
   form=null; draw(1); toast('Saved');
 });
 
+/* ---- bottom tabs ---- */
+const TAB=['convert','calc'];
+function tabs(){
+  const on=TAB.includes(cur)?cur:['sizes','project','size'].includes(cur)?'sizes':'home';
+  $('tabs').innerHTML=[['home','Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['convert','Convert',T.convert.ic],['calc','Tape calc',T.calc.ic],['sizes','Measurements','M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v3']].map(([k,l,i])=>`<button data-a="go" data-x="${k}" ${on===k?'aria-current="page"':''}>${I(i)}${l}</button>`).join('');
+}
+
+/* ---- measurements: projects, each holding named sizes ---- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const proj=(id=S.curP)=>S.proj.find(p=>p.id===id);
+const dimText=d=>d.map(x=>{x=x.trim();return pretty(x)+(/mm|cm/.test(x)?'':x.includes("'")?(/' *$/.test(x)?'':'″'):'″');}).join(' × ');
+/* the same size in the other system */
+const dimAlt=d=>{const v=d.map(x=>parseLen(x));if(!d.length||v.some(x=>x.v===undefined))return '';return d.some(x=>/mm|cm/.test(x))?v.map(x=>toFrac(x.v,S.prec).txt+'″').join(' × '):v.map(x=>trim(x.v*MM+1e-6,1)).join(' × ')+' mm';};
+const plain=h=>h.replace(/<[^>]*>/g,'').replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(n));
+const mRow=(m,p,showP)=>`<div class="m ${m.done?'done':''}"><button class="ck" role="checkbox" aria-checked="${!!m.done}" aria-label="Done: ${esc(m.n||plain(dimText(m.d)))}" data-a="mdone" data-x="${p.id}:${m.id}"><i>${m.done?I('M5 12l5 5 9-10'):''}</i></button><button class="bd" data-a="medit" data-x="${p.id}:${m.id}">${showP?`<span>${esc(p.n)}</span>`:''}${m.n?(m.d.length?`<span>${esc(m.n)}</span>`:`<b class="txt">${esc(m.n)}</b>`):''}${m.d.length?`<b>${dimText(m.d)}</b><span>${dimAlt(m.d)}</span>`:''}${m.t?`<span>${esc(m.t)}</span>`:''}</button></div>`;
+const listText=p=>p.n+'\n'+p.items.map(m=>(m.done?'[x] ':'')+[m.n,plain(dimText(m.d))].filter(Boolean).join(': ')+(m.t?' ('+m.t+')':'')).join('\n');
+const found=q=>{q=q.toLowerCase();return S.proj.flatMap(p=>p.items.filter(m=>[m.n,m.t,p.n,m.d.join(' '),plain(dimText(m.d))].join(' ').toLowerCase().includes(q)).map(m=>mRow(m,p,1))).join('')||'<p class="note">No matches.</p>';};
+const projCards=()=>S.proj.map(p=>{const left=p.items.filter(m=>!m.done).length;return `<button class="proj" data-a="popen" data-x="${p.id}"><div><b>${esc(p.n)}</b><small>${p.items.length?p.items.slice(0,3).map(m=>esc(m.n)||dimText(m.d)).join(', '):'Empty'}</small></div><span>${p.items.length?(left?left+(left<p.items.length?' left':''):'Done'):''}</span>${I('M9 5l7 7-7 7')}</button>`;}).join('');
+function sizesView(M){
+  const p=cur==='project'&&proj();
+  if(form){ $('hd').innerHTML=`<h1>${form.title}</h1>`; M.innerHTML=form.html; return; }
+  if(!p){
+    const n=S.proj.reduce((a,x)=>a+x.items.length,0);
+    $('hd').innerHTML='<h1>Measurements</h1><button class="tb" data-a="pform">New project</button>';
+    M.innerHTML=S.proj.length?(n>5?'<input id="mq" type="search" placeholder="Search all measurements" aria-label="Search all measurements" style="margin:4px 0 14px">':'<div style="height:6px"></div>')+`<div id="ml">${projCards()}</div><button class="btn solid" data-a="madd">Add a measurement</button><p class="note">These are saved on this device only. Open a project and tap Copy list to keep a backup.</p>`
+      :`<div class="empty"><b>No measurements yet</b><p>Group them by project, like “Coat rack” or “Side table”, and check each one off when it’s cut.</p></div><button class="btn solid" data-a="madd">Add a measurement</button><button class="btn" data-a="pasteform">Paste from my notes</button>`;
+    return;
+  }
+  const left=p.items.filter(m=>!m.done), done=p.items.filter(m=>m.done);
+  $('hd').innerHTML=`<button class="ib" data-a="go" data-x="sizes" aria-label="All projects">${I(BACK)}</button><h1>${esc(p.n)}</h1><button class="tb" data-a="pform" data-x="${p.id}">Edit</button>`;
+  M.innerHTML=(left.length?left.map(m=>mRow(m,p)).join(''):`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`)+'<button class="btn solid" data-a="madd">Add a measurement</button>'
+    +(done.length?`<h2>Done</h2>${done.map(m=>mRow(m,p)).join('')}`:'')
+    +`<div class="two">${p.items.length?'<button class="btn" data-a="pcopy">Copy list</button>':''}<button class="btn" data-a="pasteform">Paste from notes</button></div>`
+    +(p.items.length?'<p class="note">Tap a measurement to change it. Tap the box when it’s cut.</p>':'');
+}
+function newDraft(a='',from){ S.draft={id:'',p:proj()?S.curP:(S.proj[0]||{}).id||'',np:'',n:'',t:'',from:from||''}; const s=st('size'); s.v={a}; }
+const draftProj=()=>(proj(S.draft.p)||{}).n||S.draft.np.trim()||'Quick notes';
+function sizeExtra(){
+  const d=S.draft;
+  return `<label class="lab">What is it?<input id="dn" value="${esc(d.n)}" placeholder="Shelf opening" maxlength="60" autocomplete="off"></label>
+  <label class="lab">Project<select id="dp">${S.proj.map(p=>`<option value="${p.id}" ${p.id===d.p?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="" ${proj(d.p)?'':'selected'}>+ New project</option></select></label>
+  ${proj(d.p)?'':`<label class="lab">New project name<input id="dnp" value="${esc(d.np)}" placeholder="Quick notes" maxlength="40" autocomplete="off"></label>`}
+  <label class="lab">Note<input id="dt" value="${esc(d.t)}" placeholder="optional" maxlength="120" autocomplete="off"></label>
+  <button class="btn solid" data-a="sizesave">Save</button>${d.id?'<button class="btn warn" data-a="mdel">Delete measurement</button>':'<button class="btn" data-a="sizemore">Save and add another</button>'}`;
+}
+function saveSize(more){
+  const d=S.draft, s=st('size'), dims=[];
+  for(const k of ['a','b','c']){const x=(s.v[k]||'').trim(); if(!x) continue; const q=parseLen(x); if(q.err) return toast(q.err); dims.push(x);}
+  if(!dims.length&&!d.n.trim()) return toast('Type a size first');
+  let p=proj(d.p);
+  if(!p){const n=d.np.trim()||'Quick notes'; p=S.proj.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!p){p={id:uid(),n,items:[]};S.proj.unshift(p);}}
+  let m; for(const x of S.proj){const i=x.items.findIndex(y=>y.id===d.id); if(d.id&&i>=0){m=x.items[i]; if(x!==p){x.items.splice(i,1);p.items.push(m);}}}
+  if(!m){m={id:uid()};p.items.push(m);}
+  Object.assign(m,{n:d.n.trim(),d:dims,t:d.t.trim()}); S.curP=p.id;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
+  const back=d.from; S.draft=null; newDraft();
+  if(more){act='a';draw(1);} else go(back||'project'); toast('Saved to '+p.n);
+}
+/* Read typed notes: "Shelf: 24 1/4 x 11 x 3/4 (oak)", one per line. A line it can't read is kept as text. */
+function readNotes(t){
+  const D="(?:\\d+' *(?:\\d+(?: \\d+\\/\\d+|\\/\\d+|\\.\\d+)?)?|\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.\\d+|\\d+)(?: *(?:mm|cm))?", re=new RegExp('(?:^|[\\s:=,-])('+D+'(?: *x *'+D+'){0,2})$','i');
+  return t.split(/\r?\n/).map(raw=>{
+    let l=raw.trim().replace(/^[-*•–]\s+/,''), done=false, note='';
+    l=l.replace(/^(?:\[( |x)\]|([☐☑✓✔]))\s*/i,(_,a,b)=>{done=/x/i.test(a||'')||/[☑✓✔]/.test(b||'');return '';});
+    if(!l) return null;
+    l=l.replace(/\s*\(([^()]*)\)$/,(_,a)=>{note=a.trim();return '';});
+    const c=l.replace(/[′’]/g,"'").replace(/ft\.?(?=\s|\d|$)/gi,"'").replace(/\s+'/g,"'").replace(/["″”]|\b(?:inches|inch|in)\b\.?/gi,'').replace(/(\d)-(\d+\/\d)/g,'$1 $2').replace(/\s*[×X*]\s*|\s+by\s+/g,' x ').replace(/(\d)x(?=\d)/gi,'$1 x ').replace(/\s+/g,' ').trim();
+    const m=c.match(re); if(!m) return {id:uid(),n:l.slice(0,120),d:[],t:note,done};
+    const d=m[1].split(/ *x */i).map(x=>x.replace(/ +(mm|cm)$/i,'$1').toLowerCase().trim());
+    if(/mm|cm/.test(d[d.length-1])){const u=d[d.length-1].match(/mm|cm/)[0]; if(d.slice(0,-1).every(x=>/^[\d.]+$/.test(x))) for(let i=0;i<d.length-1;i++) d[i]+=u;}
+    if(d.some(x=>parseLen(x).v===undefined)) return {id:uid(),n:l.slice(0,120),d:[],t:note,done};
+    return {id:uid(),n:c.slice(0,m.index).replace(/[\s:=,-]+$/,'').slice(0,60),d,t:note,done};
+  }).filter(Boolean);
+}
+function pasteForm(){
+  form={kind:'paste',title:'Paste from notes',html:`<form id="fm"><label>Project<input id="fn" value="${esc((cur==='project'&&proj()||{}).n||'')}" placeholder="My notes" maxlength="40" autocomplete="off"></label><label>One measurement per line<textarea id="fta" placeholder="Shelf opening: 24 1/4 x 11&#10;Tabletop 5' 3 x 30 x 1 1/4 (walnut)&#10;Hook gap 120mm"></textarea></label><p class="note">Lines without a size are kept as plain text, so nothing gets lost.</p><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Add these</button><button type="button" class="btn" data-a="cancel">Cancel</button></form>`}; draw(1);
+}
+function projForm(id){
+  const p=id&&proj(id);
+  form={kind:'proj',id:p?id:'',title:p?'Edit project':'New project',html:`<form id="fm"><label>Project name<input id="fn" value="${p?esc(p.n):''}" placeholder="Coat rack" maxlength="40" autocomplete="off"></label><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Save project</button><button type="button" class="btn" data-a="cancel">Cancel</button>${p?`<button type="button" class="btn warn" data-a="pdel">Delete project${p.items.length?' and its '+p.items.length+' measurement'+(p.items.length>1?'s':''):''}</button>`:''}</form>`}; draw(1);
+}
+
 /* ---- home and history ---- */
 function home(){
   const tile=(id,p)=>`<button class="tile ${p?'pin':''}" data-a="go" data-x="${id}">${I(T[id].ic)}<b>${T[id].n}</b><span>${T[id].d}</span></button>`;
-  const pins=S.pins.filter(p=>T[p]), rest=Object.keys(T).filter(k=>!pins.includes(k)), gs=[...new Set(rest.map(k=>T[k].g))];
+  const ok=k=>T[k]&&!T[k].hide&&!TAB.includes(k), pins=S.pins.filter(ok), rest=Object.keys(T).filter(k=>ok(k)&&!pins.includes(k)), gs=[...new Set(rest.map(k=>T[k].g))];
   return homeTape()+(pins.length?`<h2>Pinned</h2><div class="grid">${pins.map(p=>tile(p,1)).join('')}</div>`:'')+gs.map(g=>`<h2>${g}</h2><div class="grid">${rest.filter(k=>T[k].g===g).map(k=>tile(k)).join('')}</div>`).join('')+
-  `<a class="link" href="https://alexbuildswood.github.io/cut-planner/"><div>Cut Planner<small>Cut layouts and buy lists</small></div>${I('M9 5l7 7-7 7')}</a><p class="note">Tap the star inside a tool to pin it here.</p>`;
+  `<a class="link" href="https://alexbuildswood.github.io/cut-planner/"><div>Cut Planner<small>Cut layouts and buy lists</small></div>${I('M9 5l7 7-7 7')}</a><p class="note">Tap the star inside a tool to pin it to the top.</p>`;
 }
 function history_(){
-  if(!S.hist.length) return '<p class="note">Nothing saved yet. Press Save next to any answer and it shows up here with its measurements.</p>';
+  if(!S.hist.length) return '<p class="note">Nothing saved yet. Press Save next to an answer in any tool here and it shows up with the numbers you used.</p>';
   return `<h2>${S.hist.length} saved<button data-a="clearhist">Clear all</button></h2>`+S.hist.map((h,i)=>`<div class="li"><button data-a="open" data-x="${i}">${esc(T[h.id].n)}<small>${pretty(h.d)}</small></button><b>${esc(h.r)}</b><button class="ib" data-a="delhist" data-x="${i}" aria-label="Remove">${I(X_)}</button></div>`).join('')+'<p class="note">Tap one to open it with the same numbers.</p>';
 }
 function saveHist(){
@@ -598,24 +715,38 @@ function saveHist(){
   S.hist.unshift({id:cur,d,r:(last.big[0]+' '+last.big[1]).trim(),v:{...s.v},o:{...s.o}}); S.hist.length=Math.min(S.hist.length,60); save(); toast('Saved to history');
 }
 let tm; function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),1500);}
-function copy(t){
-  if(!t) return; t=t.replace(/\s+/g,' ');
+function copy(t,keep){
+  if(!t) return; if(keep!==true) t=t.replace(/\s+/g,' ');
   const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy');}catch(e){}a.remove();toast(k?'Copied':'Couldn’t copy here');};
-  try{navigator.clipboard.writeText(t).then(()=>toast('Copied '+(t.length<28?t:'')),old);}catch(e){old();}
+  try{navigator.clipboard.writeText(t).then(()=>toast('Copied '+(t.length<28&&!t.includes('\n')?t:'')),old);}catch(e){old();}
 }
 let undo=null; /* clears ask once, on the button itself */
-function sure(b,fn){ if(undo===b.dataset.a){undo=null;fn();draw();} else {undo=b.dataset.a;b.textContent='Tap again to clear';setTimeout(()=>{if(undo===b.dataset.a){undo=null;if(b.isConnected)b.textContent='Clear';}},2500);} }
+function sure(b,fn){ if(undo===b.dataset.a){undo=null;fn();draw();} else {const was=b.textContent;undo=b.dataset.a;b.textContent='Tap again to '+(/delete/i.test(was)?'delete':'clear');setTimeout(()=>{if(undo===b.dataset.a){undo=null;if(b.isConnected)b.textContent=was;}},2500);} }
 
-function show(id){cur=T[id]||id==='history'?id:'home';form=null;act=null;editPrices=false;draw(1);}
+function show(id){if(id==='project'&&!proj())id='sizes';cur=T[id]||['history','sizes','project'].includes(id)?id:'home';form=null;act=null;editPrices=false;draw(1);}
 function go(id){ if(location.hash.slice(1)===id||(id==='home'&&!location.hash)) return show(id); try{location.hash=id;}catch(e){show(id);} if(cur!==id) show(id); }
 addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'home'; if(id!==cur) show(id);});
 
 const A={
+  popen(id){S.curP=id;go('project');}, pform:projForm, pasteform:pasteForm,
+  pdel(_,b){sure(b,()=>{S.proj=S.proj.filter(p=>p.id!==form.id);S.curP='';form=null;go('sizes');toast('Project deleted');});},
+  pcopy(){copy(listText(proj()),true);},
+  madd(){if(cur==='sizes')S.curP=S.curP&&proj()?S.curP:'';newDraft();S.pad=true;go('size');},
+  medit(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);S.curP=p;S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:''};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');},
+  mdone(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);m.done=!m.done;const q=$('mq')&&$('mq').value;draw();if(q){$('mq').value=q;$('ml').innerHTML=found(q);}},
+  mdel(_,b){sure(b,()=>{const p=proj(S.draft.p)&&S.proj.find(p=>p.items.some(m=>m.id===S.draft.id))||S.proj.find(p=>p.items.some(m=>m.id===S.draft.id));if(p){p.items=p.items.filter(m=>m.id!==S.draft.id);S.curP=p.id;}S.draft=null;go('project');toast('Deleted');});},
+  sizesave(){saveSize();}, sizemore(){saveSize(1);},
+  /* from the converter or calculator: carry the number over */
+  keep(){
+    let a; if(cur==='convert'){const s=st();if(!last||!last.big)return;a=s.v.x.trim();if(!/mm|cm|'/.test(a))a+=s.o.u==='in'?'':s.o.u==='ft'?"'":s.o.u;}
+    else{const x=last&&last.val;if(!(x>0))return toast('Only sizes above 0 can be saved');const f=toFrac(x,64);a=Math.abs(f.v-x)<1e-7?f.txt:toFrac(x,S.prec).txt;}
+    a=String(a); if(!(parseLen(a).v>0)) return toast('Only sizes above 0 can be saved'); newDraft(a,cur); go('size');
+  },
   go, key:press, quick, copy, save:saveHist,
   field(k){act=k;S.pad=true;draw();},
   opt(x){const i=x.indexOf(':');st().o[x.slice(0,i)]=x.slice(i+1);draw();},
   prec(p){S.prec=+p;draw();}, pad(){S.pad=!S.pad;draw();},
-  pin(){S.pins=S.pins.includes(cur)?S.pins.filter(p=>p!==cur):[...S.pins,cur];draw();toast(S.pins.includes(cur)?'Pinned to home':'Unpinned');},
+  pin(){S.pins=S.pins.includes(cur)?S.pins.filter(p=>p!==cur):[...S.pins,cur];draw();toast(S.pins.includes(cur)?'Pinned to top':'Unpinned');},
   copylist(){copy(last.list[0]+': '+last.list[1].map(a=>a[0]+' '+a[1]).join(', '));},
   reuse, cleartape(_,b){sure(b,()=>{S.tape=[];S.ans=null;});},
   thick(x){st().v.t=x;act='w';draw();},
@@ -626,9 +757,22 @@ const A={
   open(i){const h=S.hist[i];S.tools[h.id]={v:{...h.v},o:{...h.o,...(h.id==='cnc'&&!h.o.k?{k:h.o.t}:{})}};go(h.id);}, delhist(i){S.hist.splice(i,1);draw();}, clearhist(_,b){sure(b,()=>S.hist=[]);}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.x,b);});
-document.addEventListener('change',e=>{if(e.target.dataset.o){st().o[e.target.dataset.o]=e.target.value;draw();}});
+document.addEventListener('input',e=>{
+  const i=e.target.id,k={dn:'n',dnp:'np',dt:'t'}[i];
+  if(k&&S.draft){S.draft[k]=e.target.value;save();}
+  if(i==='mq') $('ml').innerHTML=e.target.value.trim()?found(e.target.value.trim()):projCards();
+});
+/* hide the keypad and tabs while the phone's own keyboard is up */
+const typing=e=>e.target.matches&&e.target.matches('main textarea,main input:not([type=search])');
+/* Android can close its keyboard and leave the box focused */
+let vh=0;if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;if(h>vh+120&&vh&&typing({target:document.activeElement}))document.activeElement.blur();vh=h;});
+document.addEventListener('focusin',e=>{if(typing(e))$('app').classList.add('typing');});
+let ft;document.addEventListener('focusout',e=>{if(typing(e)){clearTimeout(ft);ft=setTimeout(()=>{if(!typing({target:document.activeElement}))$('app').classList.remove('typing');},250);}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='dp'){S.draft.p=e.target.value;return draw();}
+  if(e.target.dataset.o){st().o[e.target.dataset.o]=e.target.value;draw();}});
 document.addEventListener('keydown',e=>{
-  if(form||e.metaKey||e.ctrlKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName)||!T[cur]) return;
+  if(form||e.metaKey||e.ctrlKey||e.altKey||/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)||!T[cur]) return;
   const m={Backspace:'back',Escape:'clear',Enter:'next','=':'next','*':'×','-':'−',m:'mm',c:'cm'}[e.key]||e.key;
   if(e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('button')&&e.target.matches(':focus-visible')&&!e.target.closest('.pad'))return;}
   if(/^([\d.\/' +−×÷()]|back|clear|next|mm|cm)$/.test(m)&&(!/^[+−×÷()]$/.test(m)||cur==='calc')){e.preventDefault();press(m);}

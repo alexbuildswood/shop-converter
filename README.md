@@ -5,6 +5,8 @@ build step, and it works with the wifi off.
 
 ## Tools
 
+- **Measurements**: named sizes grouped by project, with check-off, search, copy, and
+  paste from notes (one per line, like `Shelf: 24 1/4 x 11 x 3/4 (oak)`)
 - **Converter**: mm, cm, inches and feet, any format in, every format out, with quick-add buttons
 - **Tape calculator**: + − × ÷ with fractions, feet and mm mixed together
 - **Equal spacing**, **Divide and center**, **Angles** (miters, tapers, square check)
@@ -31,5 +33,5 @@ You no longer need to change the cache name when you edit `index.html`.
 - Other bits, chip load: Freud's solid carbide chart. Slowing down for deep passes: Amana Tool.
 - Screw holes: McFeely's drilling chart.
 
-Everything you save (history, prices, tally, laser settings) stays in the browser on
+Everything you save (measurements, history, prices, tally, laser settings) stays in the browser on
 that device. Clearing site data erases it.
