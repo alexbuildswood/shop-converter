@@ -95,6 +95,7 @@ tr.hit td{background:#fbeebf;font-weight:600}
 #res .o b{display:block;font-size:32px;font-weight:400;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #res .o b.long{font-size:23px}#res .o b small{font-size:16px;color:var(--mid);letter-spacing:0;margin-left:5px}
 .tb{min-width:48px;height:44px;border-radius:10px;font-size:14px;font-weight:600;text-align:center;padding:0 8px}
+.tb.solid{background:var(--ink);color:#faf9f7;padding:0 14px}
 .tb:active{background:#e2dcd2}
 .pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .pad.ops{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:6px}
@@ -119,9 +120,16 @@ textarea{width:100%;min-height:200px;padding:12px;background:var(--key);border:1
 .m .ck i{width:24px;height:24px;border:2px solid #a29a8f;border-radius:7px;display:grid;place-items:center;color:#fff}
 .m .ck[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
 .m .bd{flex:1;padding:10px 0 10px 4px}.m .bd span{display:block;font-size:14px;color:var(--mid)}
-.m .bd b{display:block;font-size:22px;font-weight:500;line-height:1.25}.m .bd b.txt{font-size:17px}
+.m .bd b{display:block;font-size:21px;font-weight:500;line-height:1.25}.m .bd b.txt{font-size:17px}
 .m.done .bd b{text-decoration:line-through;color:var(--mid);font-weight:400}
 .dn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;font-weight:600;color:var(--mid);border-bottom:1px solid var(--line)}
+.fl{display:flex;gap:6px;overflow-x:auto;margin:2px -16px 6px;padding:4px 16px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}
+.fl button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--key);font-size:15px;font-weight:500;color:var(--mid);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl button[aria-pressed=true]{color:#faf9f7;background:var(--ink);border-color:var(--ink);font-weight:600}
+.sec{margin:0 0 26px}.sec h2{font-size:20px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.sec h2 span{font-weight:500;font-size:15px;color:var(--mid);margin-left:8px}.sec h2 button{font-size:14px}
+.m .bd strong{display:block;font-weight:600;font-size:17px;line-height:1.3}.m .bd strong.no{color:#857d72;font-weight:500;font-style:italic}.m.done .bd strong{color:var(--mid)}
+.add{min-height:40px;padding:0 16px;border-radius:10px;background:var(--ink);color:#faf9f7;font-weight:600;font-size:15px}
+.bt{border:1px solid var(--line);border-radius:12px;background:var(--key);padding:0 4px 0 12px;margin:4px 0 14px}.bt .li:last-child{border:0}.bt p{font-size:14px;font-weight:600;color:var(--mid);padding:10px 0 2px}
 .empty{padding:28px 6px 8px;text-align:center}.empty b{font-size:20px;font-weight:600}.empty p{color:var(--mid);margin:6px 0 14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#faf9f7;padding:9px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .15s;pointer-events:none;max-width:88%}
@@ -250,9 +258,15 @@ const QTR=[['4/4','1','13/16'],['5/4','1 1/4','1 1/16'],['6/4','1 1/2','1 5/16']
 
 /* ============ saved state ============ */
 const KEY='shop-converter.v2';
-const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,proj:[],curP:'',draft:null,
+const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,proj:[],curP:'',draft:null,held:null,doneOpen:{},
   laser:[{n:'Cut 1/16″ basswood ply',m:'cut',s:450,p:100,x:1,i:''},{n:'Photo engraving, Jarvis dither',m:'engrave',s:2000,p:60,x:1,i:.1}]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+/* Unsorted always exists. It takes in the older "Quick notes" default. */
+{
+  let u=S.proj.find(p=>p.id==='unsorted'); if(!u){u={id:'unsorted',n:'Unsorted',items:[]};S.proj.push(u);}
+  S.proj=S.proj.filter(p=>{if(p!==u&&/^(quick notes|unsorted)$/i.test(p.n)){u.items.push(...p.items);if(S.curP===p.id)S.curP='';return false;}return p!==u;}).concat(u);
+  if(S.draft&&!S.draft.batch) S.draft=null;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 
 /* ============ tools ============ */
@@ -370,9 +384,10 @@ wood:{n:'Wood movement',d:'How much each species moves',g:'Reference',ic:'M4 6h1
     <p class="note">Held at the center, each side moves half. Finish slows it but doesn’t stop it.${q?' There’s no published quartersawn figure for mesquite.':''}</p>
     <p class="note">USDA Wood Handbook, with NWFA figures for mesquite, padauk and purpleheart. Imported quartersawn figures are approximate.</p>`;
   }},
-size:{n:'New measurement',hide:1,back:()=>S.draft&&S.draft.from||(S.curP?'project':'sizes'),
+size:{n:'New measurement',hide:1,back:()=>S.draft&&S.draft.from||'sizes',
+  before:sizeTop,
   fields:[L('a','Size or length',{one:1}),L('b','Width',{ph:'optional'}),L('c','Thickness',{ph:'optional'})],
-  run(v,o,raw){return {label:'Save to '+esc(draftProj()),big:[dimText(['a','b','c'].map(k=>raw[k]).filter(Boolean)),'']};},
+  run(v,o,raw){return {label:'Goes in '+esc(draftProj()),big:[dimText(['a','b','c'].map(k=>raw[k]).filter(Boolean)),'']};},
   after:sizeExtra},
 ref:{n:'Shop charts',d:'Drill bits, screws, lumber',g:'Reference',ic:'M5 4h14v16H5zM5 9h14M5 14h14M11 4v16',
   opts:[{k:'t',c:[['bit','Drill bits'],['screw','Screws'],['lum','Lumber']]}],
@@ -450,17 +465,17 @@ const precRow=()=>`<div class="ol">Round to nearest</div><div class="seg">${[8,1
 function draw(top){
   save();
   const tool=T[cur], M=$('mn'), D=$('dock'); tabs(); $('app').classList.remove('typing');
-  if(cur==='sizes'||cur==='project'){ D.hidden=true; sizesView(M); if(top)M.scrollTop=0; return; }
+  if(cur==='sizes'){ D.hidden=true; sizesView(M); if(top)M.scrollTop=0; return; }
   if(cur==='home'||cur==='history'){
     D.hidden=true;
     $('hd').innerHTML=cur==='home'?`<h1>Shop tools</h1><button class="tb" data-a="go" data-x="history">History</button>`:`<button class="ib" data-a="go" data-x="home" aria-label="Back">${I('M15 5l-7 7 7 7')}</button><h1>History</h1>`;
     M.innerHTML=cur==='home'?home():history_(); if(top)M.scrollTop=0; return;
   }
   const {v,o}=st(), pin=S.pins.includes(cur);
-  $('hd').innerHTML=(TAB.includes(cur)?'':`<button class="ib" data-a="go" data-x="${tool.back?tool.back():'home'}" aria-label="Back">${I(BACK)}</button>`)+`<h1>${cur==='size'&&S.draft&&S.draft.id?'Edit measurement':tool.n}</h1>`+(TAB.includes(cur)||tool.hide?'':`<button class="ib" data-a="pin" aria-pressed="${pin}" aria-label="Pin to top of tools">${I(STAR,pin?'full':'')}</button>`);
+  $('hd').innerHTML=(TAB.includes(cur)?'':`<button class="ib" data-a="go" data-x="${tool.back?tool.back():'home'}" aria-label="Back">${I(BACK)}</button>`)+`<h1>${cur==='size'&&S.draft&&S.draft.id?'Edit measurement':cur==='size'?'New measurements':tool.n}</h1>`+(TAB.includes(cur)||tool.hide?'':`<button class="ib" data-a="pin" aria-pressed="${pin}" aria-label="Pin to top of tools">${I(STAR,pin?'full':'')}</button>`);
   if(form){D.hidden=true;M.innerHTML=form.html;if(top)M.scrollTop=0;return;}
   let h='',r;
-  if(cur==='size'&&!S.draft) newDraft();
+  if(cur==='size'&&!S.draft) startDraft();
   if(cur==='calc'){ r=calcView(); h=r.html; }
   else{
     const fs=seen(); if(!fs.find(f=>f.k===act)) act=fs[0]?.k||null;
@@ -486,8 +501,8 @@ function dock(r){
   const ok=r.big, txt=ok?r.big[0]:'–', num=f.t==='num', dis=num?'disabled':'';
   const k=(c,l,cl='',x='')=>`<button class="${cl}" data-a="key" data-x="${c}" ${x}>${l}</button>`;
   const names={'space':' aria-label="Space"'};
-  D.innerHTML=`<div id="res"><button class="o" data-a="copy" data-x="${ok?esc((r.big[0]+' '+r.big[1]).trim()):''}" aria-live="polite"><span class="${r.err?'warn':''}">${r.err||r.label||(r.idle?'Fill in the fields':'')}</span><b class="${txt.length>11?'long':''}">${txt}${ok&&r.big[1]?`<small>${r.big[1]}</small>`:''}</b></button>
-   ${ok?`<button class="tb" data-a="${cur==='size'?'sizesave':cur==='calc'||cur==='convert'?'keep':'save'}">Save</button>`:''}<button class="tb" data-a="pad" aria-label="${S.pad?'Hide':'Show'} keypad">${I(S.pad?'M6 9l6 6 6-6':'M6 15l6-6 6 6')}</button></div>`+(S.pad?
+  D.innerHTML=`<div id="res"><button class="o" data-a="copy" data-x="${ok?esc((r.big[0]+' '+r.big[1]).trim()):''}" aria-live="polite"><span class="${r.err?'warn':''}">${r.err||r.label||(r.idle?(cur==='size'?(S.draft.batch.length?S.draft.batch.length+' ready to save':'Type a size'):'Fill in the fields'):'')}</span><b class="${txt.length>11?'long':''}">${txt}${ok&&r.big[1]?`<small>${r.big[1]}</small>`:''}</b></button>
+   ${cur==='size'?(S.draft.id?'':'<button class="tb" data-a="sizemore">+ Another</button>')+`<button class="tb solid" data-a="sizesave">${saveWord()}</button>`:ok?`<button class="tb" data-a="${cur==='calc'||cur==='convert'?'keep':'save'}">Save</button>`:''}<button class="tb" data-a="pad" aria-label="${S.pad?'Hide':'Show'} keypad">${I(S.pad?'M6 9l6 6 6-6':'M6 15l6-6 6 6')}</button></div>`+(S.pad?
    (cur==='calc'?`<div class="pad ops">${['+','−','×','÷','(',')'].map(c=>k(c,c)).join('')}</div>`:'')+
    (cur==='calc'||cur==='convert'||cur==='size'?`<div class="pad quick" role="group" aria-label="Quick add">${QUICK[quickSet()].map(q=>`<button data-a="quick" data-x="${q}" aria-label="Add ${q}">${quickSet()==='in'?q:'+'+q}</button>`).join('')}</div>`:'')+
    `<div class="pad">${k('7',7)}${k('8',8)}${k('9',9)}${k('back',I('M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4'),'s','aria-label="Delete"')}${k('clear','Clear','s c')}
@@ -595,15 +610,16 @@ function priceForm(){
 document.addEventListener('submit',e=>{
   e.preventDefault(); const g=i=>$(i).value.trim(), num=i=>{const n=Number(g(i));return g(i)&&n>0?n:NaN;};
   if(form.kind==='paste'){
-    const it=readNotes($('fta').value), n=g('fn')||'My notes'; if(!it.length) return $('ferr').textContent='Paste at least one line';
-    let p=S.proj.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!p){p={id:uid(),n,items:[]};S.proj.unshift(p);}
-    if(it.length>1&&!it[0].d.length&&it[0].n.toLowerCase()===p.n.toLowerCase()) it.shift();
-    p.items.push(...it); S.curP=p.id; form=null; go('project'); return toast('Added '+it.length);
+    /* a "# Name" line starts a project; anything before the first one uses the box above */
+    const groups=[[g('fn'),'']]; for(const l of $('fta').value.split(/\r?\n/)){const h=l.match(/^\s*#+\s*(.+)$/); if(h) groups.push([h[1].trim().slice(0,40),'']); else groups[groups.length-1][1]+=l+'\n';}
+    const got=groups.map(([n,t])=>{const it=readNotes(t); if(n&&it.length>1&&!it[0].d.length&&it[0].n.toLowerCase()===n.toLowerCase()) it.shift(); return [n,it];}).filter(x=>x[1].length);
+    const total=got.reduce((a,x)=>a+x[1].length,0); if(!total) return $('ferr').textContent='Paste at least one line';
+    let p; for(const [n,it] of got.reverse()){p=projNamed(n);p.items.push(...it);} got.length>1?S.curP='':reveal(p); form=null; go('sizes'); return toast('Added '+total);
   }
   if(!g('fn')) return $('ferr').textContent='Give it a name';
   if(form.kind==='proj'){
     const n=g('fn'); if(S.proj.some(x=>x.id!==form.id&&x.n.toLowerCase()===n.toLowerCase())) return $('ferr').textContent='You already have a project with that name';
-    if(form.id) proj(form.id).n=n; else {const p={id:uid(),n,items:[]};S.proj.unshift(p);S.curP=p.id;} form=null; go('project'); return;
+    if(form.id) proj(form.id).n=n; else {const p={id:uid(),n,items:[]};S.proj.unshift(p);S.curP=p.id;} form=null; go('sizes'); return;
   }
   if(form.kind==='price'){
     const p=num('fp'); if(isNaN(p)) return $('ferr').textContent='Enter a price above 0';
@@ -619,7 +635,7 @@ document.addEventListener('submit',e=>{
 /* ---- bottom tabs ---- */
 const TAB=['convert','calc'];
 function tabs(){
-  const on=TAB.includes(cur)?cur:['sizes','project','size'].includes(cur)?'sizes':'home';
+  const on=TAB.includes(cur)?cur:['sizes','size'].includes(cur)?'sizes':'home';
   $('tabs').innerHTML=[['home','Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['convert','Convert',T.convert.ic],['calc','Tape calc',T.calc.ic],['sizes','Measurements','M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v3']].map(([k,l,i])=>`<button data-a="go" data-x="${k}" ${on===k?'aria-current="page"':''}>${I(i)}${l}</button>`).join('');
 }
 
@@ -630,49 +646,84 @@ const dimText=d=>d.map(x=>{x=x.trim();return pretty(x)+(/mm|cm/.test(x)?'':x.inc
 /* the same size in the other system */
 const dimAlt=d=>{const v=d.map(x=>parseLen(x));if(!d.length||v.some(x=>x.v===undefined))return '';return d.some(x=>/mm|cm/.test(x))?v.map(x=>toFrac(x.v,S.prec).txt+'″').join(' × '):v.map(x=>trim(x.v*MM+1e-6,1)).join(' × ')+' mm';};
 const plain=h=>h.replace(/<[^>]*>/g,'').replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(n));
-const mRow=(m,p,showP)=>`<div class="m ${m.done?'done':''}"><button class="ck" role="checkbox" aria-checked="${!!m.done}" aria-label="Done: ${esc(m.n||plain(dimText(m.d)))}" data-a="mdone" data-x="${p.id}:${m.id}"><i>${m.done?I('M5 12l5 5 9-10'):''}</i></button><button class="bd" data-a="medit" data-x="${p.id}:${m.id}">${showP?`<span>${esc(p.n)}</span>`:''}${m.n?(m.d.length?`<span>${esc(m.n)}</span>`:`<b class="txt">${esc(m.n)}</b>`):''}${m.d.length?`<b>${dimText(m.d)}</b><span>${dimAlt(m.d)}</span>`:''}${m.t?`<span>${esc(m.t)}</span>`:''}</button></div>`;
-const listText=p=>p.n+'\n'+p.items.map(m=>(m.done?'[x] ':'')+[m.n,plain(dimText(m.d))].filter(Boolean).join(': ')+(m.t?' ('+m.t+')':'')).join('\n');
-const found=q=>{q=q.toLowerCase();return S.proj.flatMap(p=>p.items.filter(m=>[m.n,m.t,p.n,m.d.join(' '),plain(dimText(m.d))].join(' ').toLowerCase().includes(q)).map(m=>mRow(m,p,1))).join('')||'<p class="note">No matches.</p>';};
-const projCards=()=>S.proj.map(p=>{const left=p.items.filter(m=>!m.done).length;return `<button class="proj" data-a="popen" data-x="${p.id}"><div><b>${esc(p.n)}</b><small>${p.items.length?p.items.slice(0,3).map(m=>esc(m.n)||dimText(m.d)).join(', '):'Empty'}</small></div><span>${p.items.length?(left?left+(left<p.items.length?' left':''):'Done'):''}</span>${I('M9 5l7 7-7 7')}</button>`;}).join('');
+const mRow=(m,p)=>`<div class="m ${m.done?'done':''}"><button class="ck" role="checkbox" aria-checked="${!!m.done}" aria-label="Done: ${esc(m.n||plain(dimText(m.d)))}" data-a="mdone" data-x="${p.id}:${m.id}"><i>${m.done?I('M5 12l5 5 9-10'):''}</i></button><button class="bd" data-a="medit" data-x="${p.id}:${m.id}"><strong class="${m.n?'':'no'}">${esc(m.n)||'No title'}</strong>${m.d.length?`<b>${dimText(m.d)}</b><span>${dimAlt(m.d)}</span>`:''}${m.t?`<span>${esc(m.t)}</span>`:''}</button></div>`;
+/* "# Project" headings let a copied list be pasted back into the right projects */
+const listText=P=>P.map(p=>'# '+p.n+'\n'+p.items.map(m=>(m.done?'[x] ':'')+[m.n,plain(dimText(m.d))].filter(Boolean).join(': ')+(m.t?' ('+m.t+')':'')).join('\n')).join('\n\n');
+/* how many typed measurements haven't been saved yet, including a stack set aside while editing */
+const waiting=()=>{const h=S.held||(S.draft&&!S.draft.id?{d:S.draft,v:st('size').v}:null);return h?h.d.batch.length+(h.d.n.trim()||['a','b','c'].some(k=>(h.v[k]||'').trim())?1:0):0;};
+const shown=()=>proj()?[proj()]:S.proj.filter(p=>p.items.length||p.id!=='unsorted');
+function sections(q){
+  q=(q||'').trim().toLowerCase();
+  const hit=(m,p)=>[m.n,m.t,p.n,m.d.join(' '),plain(dimText(m.d))].join(' ').toLowerCase().includes(q);
+  const h=shown().map(p=>{
+    const it=q?p.items.filter(m=>hit(m,p)):p.items; if(q&&!it.length) return '';
+    const left=it.filter(m=>!m.done), done=it.filter(m=>m.done), open=q||S.doneOpen[p.id];
+    return `<section class="sec"><h2>${esc(p.n)}<span>${left.length||''}</span>${p.id==='unsorted'?'':`<button data-a="pform" data-x="${p.id}" aria-label="Edit ${esc(p.n)}">Edit</button>`}</h2>${left.map(m=>mRow(m,p)).join('')||`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`}${done.length?`<button class="dn" data-a="donetoggle" data-x="${p.id}" aria-expanded="${!!open}"><span>Done (${done.length})</span>${I(open?'M6 15l6-6 6 6':'M6 9l6 6 6-6')}</button>${open?done.map(m=>mRow(m,p)).join(''):''}`:''}</section>`;
+  }).join('');
+  return h||'<p class="note">No matches.</p>';
+}
 function sizesView(M){
-  const p=cur==='project'&&proj();
   if(form){ $('hd').innerHTML=`<h1>${form.title}</h1>`; M.innerHTML=form.html; return; }
-  if(!p){
-    const n=S.proj.reduce((a,x)=>a+x.items.length,0);
-    $('hd').innerHTML='<h1>Measurements</h1><button class="tb" data-a="pform">New project</button>';
-    M.innerHTML=S.proj.length?(n>5?'<input id="mq" type="search" placeholder="Search all measurements" aria-label="Search all measurements" style="margin:4px 0 14px">':'<div style="height:6px"></div>')+`<div id="ml">${projCards()}</div><button class="btn solid" data-a="madd">Add a measurement</button><p class="note">These are saved on this device only. Open a project and tap Copy list to keep a backup.</p>`
-      :`<div class="empty"><b>No measurements yet</b><p>Group them by project, like “Coat rack” or “Side table”, and check each one off when it’s cut.</p></div><button class="btn solid" data-a="madd">Add a measurement</button><button class="btn" data-a="pasteform">Paste from my notes</button>`;
-    return;
-  }
-  const left=p.items.filter(m=>!m.done), done=p.items.filter(m=>m.done);
-  $('hd').innerHTML=`<button class="ib" data-a="go" data-x="sizes" aria-label="All projects">${I(BACK)}</button><h1>${esc(p.n)}</h1><button class="tb" data-a="pform" data-x="${p.id}">Edit</button>`;
-  M.innerHTML=(left.length?left.map(m=>mRow(m,p)).join(''):`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`)+'<button class="btn solid" data-a="madd">Add a measurement</button>'
-    +(done.length?`<button class="dn" data-a="donetoggle" aria-expanded="${!!S.showDone}"><span>Done (${done.length})</span>${I(S.showDone?'M6 15l6-6 6 6':'M6 9l6 6 6-6')}</button>${S.showDone?done.map(m=>mRow(m,p)).join(''):''}`:'')
-    +`<div class="two">${p.items.length?'<button class="btn" data-a="pcopy">Copy list</button>':''}<button class="btn" data-a="pasteform">Paste from notes</button></div>`
-    +(p.items.length?'<p class="note">Tap a measurement to change it. Tap the box when it’s cut.</p>':'');
+  if(S.curP&&!proj()) S.curP='';
+  const n=S.proj.reduce((a,x)=>a+x.items.length,0), named=S.proj.filter(p=>p.id!=='unsorted'), any=n||named.length, un=proj('unsorted').items.length, was=$('mq')?$('mq').value:'', pend=waiting();
+  $('hd').innerHTML='<h1>Measurements</h1>'+(any?'<button class="add" data-a="madd">+ Add</button>':'');
+  if(!any){ M.innerHTML=`<div class="empty"><b>No measurements yet</b><p>Add as many as you like, then save them together. Group them by project, or leave them unsorted.</p></div><button class="btn solid" data-a="madd">Add measurements</button><button class="btn" data-a="pasteform">Paste from my notes</button>`; return; }
+  const chip=(id,l)=>`<button data-a="pfilter" data-x="${id}" aria-pressed="${S.curP===id}">${l}</button>`;
+  M.innerHTML=(pend?`<button class="btn" data-a="madd">Finish adding ${pend} unsaved</button>`:'')
+    +(n>5?'<input id="mq" type="search" placeholder="Search measurements" aria-label="Search measurements" style="margin:4px 0">':'')
+    +`<div class="fl" role="group" aria-label="Filter by project">${chip('','All')}${named.map(p=>chip(p.id,esc(p.n))).join('')}${un||S.curP==='unsorted'?chip('unsorted','Unsorted'):''}<button data-a="pform">+ Project</button></div><div id="ml"></div>`
+    +`<div class="two"><button class="btn" data-a="pcopy">${proj()?'Copy this list':'Copy all'}</button><button class="btn" data-a="pasteform">Paste from notes</button></div><p class="note">Tap a measurement to change it. Tap the box when it’s cut. These are saved on this device only, so use Copy to keep a backup.</p>`;
+  if($('mq')) $('mq').value=was;
+  $('ml').innerHTML=sections(was);
+  const c=M.querySelector('.fl [aria-pressed=true]'); if(c) c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetWidth/2+c.offsetWidth/2;
 }
-function newDraft(a='',from){ S.draft={id:'',p:proj()?S.curP:(S.proj[0]||{}).id||'',np:'',n:'',t:'',from:from||''}; const s=st('size'); s.v={a}; }
-const draftProj=()=>(proj(S.draft.p)||{}).n||S.draft.np.trim()||'Quick notes';
-function sizeExtra(){
+/* The editor holds one open measurement plus a stack of finished ones, saved together. */
+function newDraft(a='',from){ S.draft={id:'',p:proj()?S.curP:'unsorted',np:'',n:'',t:'',from:from||'',batch:[]}; st('size').v={a}; }
+function startDraft(){
+  if(S.held){S.draft=S.held.d;st('size').v=S.held.v;S.held=null;}
+  if(!S.draft||S.draft.id||!(S.draft.batch.length||S.draft.n.trim()||Object.values(st('size').v).some(Boolean))) newDraft();
+}
+const draftProj=()=>S.draft.p==='new'?S.draft.np.trim()||'Unsorted':(proj(S.draft.p)||proj('unsorted')).n;
+const openFilled=()=>!!(S.draft.n.trim()||S.draft.t.trim()||['a','b','c'].some(k=>(st('size').v[k]||'').trim()));
+const saveWord=()=>{const n=S.draft.batch.length+(openFilled()?1:0);return S.draft.id||n<2?'Save':'Save all '+n;};
+/* the open measurement as an item, or null after saying what's wrong */
+function readOpen(){
+  const v=st('size').v, d=[];
+  for(const k of ['a','b','c']){const x=(v[k]||'').trim(); if(!x) continue; const q=parseLen(x); if(q.err){toast(q.err);return null;} d.push(x);}
+  if(!d.length&&!S.draft.n.trim()){toast('Type a size or title first');return null;}
+  return {n:S.draft.n.trim(),d,t:S.draft.t.trim()};
+}
+function stack(){ const m=readOpen(); if(!m) return false; S.draft.batch.push(m); S.draft.n='';S.draft.t='';st('size').v={}; act='a'; return true; }
+function sizeTop(){
   const d=S.draft;
-  return `<label class="lab">What is it?<input id="dn" value="${esc(d.n)}" placeholder="Shelf opening" maxlength="60" autocomplete="off"></label>
-  <label class="lab">Project<select id="dp">${S.proj.map(p=>`<option value="${p.id}" ${p.id===d.p?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="" ${proj(d.p)?'':'selected'}>+ New project</option></select></label>
-  ${proj(d.p)?'':`<label class="lab">New project name<input id="dnp" value="${esc(d.np)}" placeholder="Quick notes" maxlength="40" autocomplete="off"></label>`}
-  <label class="lab">Note<input id="dt" value="${esc(d.t)}" placeholder="optional" maxlength="120" autocomplete="off"></label>
-  <button class="btn solid" data-a="sizesave">Save</button>${d.id?'<button class="btn warn" data-a="mdel">Delete measurement</button>':'<button class="btn" data-a="sizemore">Save and add another</button>'}`;
+  return (d.batch.length?`<div class="bt"><p>Ready to save (${d.batch.length})</p>${d.batch.map((m,i)=>`<div class="li"><button data-a="bedit" data-x="${i}">${esc(m.n)||'No title'}<small>${dimText(m.d)}</small></button><button class="ib" data-a="bdel" data-x="${i}" aria-label="Remove ${esc(m.n||'measurement')}">${I(X_)}</button></div>`).join('')}</div>`:'')
+    +`<label class="lab">Title<input id="dn" value="${esc(d.n)}" placeholder="Shelf opening" maxlength="60" autocomplete="off"></label>`;
 }
-function saveSize(more){
-  const d=S.draft, s=st('size'), dims=[];
-  for(const k of ['a','b','c']){const x=(s.v[k]||'').trim(); if(!x) continue; const q=parseLen(x); if(q.err) return toast(q.err); dims.push(x);}
-  if(!dims.length&&!d.n.trim()) return toast('Type a size first');
-  let p=proj(d.p);
-  if(!p){const n=d.np.trim()||'Quick notes'; p=S.proj.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!p){p={id:uid(),n,items:[]};S.proj.unshift(p);}}
-  let m; for(const x of S.proj){const i=x.items.findIndex(y=>y.id===d.id); if(d.id&&i>=0){m=x.items[i]; if(x!==p){x.items.splice(i,1);p.items.push(m);}}}
-  if(!m){m={id:uid()};p.items.push(m);}
-  Object.assign(m,{n:d.n.trim(),d:dims,t:d.t.trim()}); S.curP=p.id;
+function sizeExtra(){
+  const d=S.draft, named=S.proj.filter(p=>p.id!=='unsorted');
+  return `<label class="lab">Note<input id="dt" value="${esc(d.t)}" placeholder="optional" maxlength="120" autocomplete="off"></label>
+  ${d.id?'':'<button class="btn" data-a="sizemore">+ Add another measurement</button>'}
+  <label class="lab">Project${d.id?'':' for all of these'}<select id="dp"><option value="unsorted">No project (Unsorted)</option>${named.map(p=>`<option value="${p.id}" ${p.id===d.p?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="new" ${d.p==='new'?'selected':''}>+ New project</option></select></label>
+  ${d.p==='new'?`<label class="lab">New project name<input id="dnp" value="${esc(d.np)}" placeholder="Coat rack" maxlength="40" autocomplete="off"></label>`:''}
+  <button class="btn solid" data-a="sizesave">${saveWord()}</button>${d.id?'<button class="btn warn" data-a="mdel">Delete measurement</button>':''}`;
+}
+/* find a project by name, or make it; blank means Unsorted */
+function projNamed(n){
+  n=(n||'').trim(); if(!n) return proj('unsorted');
+  let p=S.proj.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!p){p={id:uid(),n,items:[]};S.proj.unshift(p);} return p;
+}
+const reveal=p=>{if(S.curP&&S.curP!==p.id)S.curP=p.id;};
+function saveSize(){
+  const d=S.draft; let list=d.batch.slice();
+  if(openFilled()||!list.length){const m=readOpen(); if(!m) return; list.push(m);}
+  const p=d.p==='new'?projNamed(d.np):proj(d.p)||proj('unsorted');
+  if(d.id){
+    let m; for(const x of S.proj){const i=x.items.findIndex(y=>y.id===d.id); if(i>=0){m=x.items[i]; if(x!==p){x.items.splice(i,1);p.items.push(m);} break;}}
+    if(m) Object.assign(m,list[0]); else p.items.push({id:uid(),...list[0]});
+  } else p.items.push(...list.map(m=>({id:uid(),...m})));
+  reveal(p);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
-  const back=d.from; S.draft=null; newDraft();
-  if(more){act='a';draw(1);} else go(back||'project'); toast('Saved to '+p.n);
+  const back=d.from; S.draft=null; st('size').v={}; go(back||'sizes'); toast('Saved '+(list.length>1?list.length+' ':'')+'to '+p.n);
 }
 /* Read typed notes: "Shelf: 24 1/4 x 11 x 3/4 (oak)", one per line. A line it can't read is kept as text. */
 function readNotes(t){
@@ -682,7 +733,8 @@ function readNotes(t){
     l=l.replace(/^(?:\[( |x)\]|([☐☑✓✔]))\s*/i,(_,a,b)=>{done=/x/i.test(a||'')||/[☑✓✔]/.test(b||'');return '';});
     if(!l) return null;
     l=l.replace(/\s*\(([^()]*)\)$/,(_,a)=>{note=a.trim();return '';});
-    const c=l.replace(/[′’]/g,"'").replace(/ft\.?(?=\s|\d|$)/gi,"'").replace(/\s+'/g,"'").replace(/["″”]|\b(?:inches|inch|in)\b\.?/gi,'').replace(/(\d)-(\d+\/\d)/g,'$1 $2').replace(/\s*[×X*]\s*|\s+by\s+/g,' x ').replace(/(\d)x(?=\d)/gi,'$1 x ').replace(/\s+/g,' ').trim();
+    /* units count only right after a number, so words like Left, Draft and Built in stay whole */
+    const c=l.replace(/(\d)\s*(?:[′’']|(?:feet|foot|ft)\b\.?)/gi,"$1'").replace(/(\d)\s*(?:["″”]|(?:inches|inch|in)\b\.?)/gi,'$1').replace(/(\d)-(\d+\/\d)/g,'$1 $2').replace(/(\d'?|mm|cm)\s*(?:[×X*]|by)\s*(?=[\d.])/gi,'$1 x ').replace(/\s+/g,' ').trim();
     const m=c.match(re); if(!m) return {id:uid(),n:l.slice(0,120),d:[],t:note,done};
     const d=m[1].split(/ *x */i).map(x=>x.replace(/ +(mm|cm)$/i,'$1').toLowerCase().trim());
     if(/mm|cm/.test(d[d.length-1])){const u=d[d.length-1].match(/mm|cm/)[0]; if(d.slice(0,-1).every(x=>/^[\d.]+$/.test(x))) for(let i=0;i<d.length-1;i++) d[i]+=u;}
@@ -691,7 +743,7 @@ function readNotes(t){
   }).filter(Boolean);
 }
 function pasteForm(){
-  form={kind:'paste',title:'Paste from notes',html:`<form id="fm"><label>Project<input id="fn" value="${esc((cur==='project'&&proj()||{}).n||'')}" placeholder="My notes" maxlength="40" autocomplete="off"></label><label>One measurement per line<textarea id="fta" placeholder="Shelf opening: 24 1/4 x 11&#10;Tabletop 5' 3 x 30 x 1 1/4 (walnut)&#10;Hook gap 120mm"></textarea></label><p class="note">Lines without a size are kept as plain text, so nothing gets lost.</p><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Add these</button><button type="button" class="btn" data-a="cancel">Cancel</button></form>`}; draw(1);
+  form={kind:'paste',title:'Paste from notes',html:`<form id="fm"><label>Project<input id="fn" value="${esc(proj()&&S.curP!=='unsorted'?proj().n:'')}" placeholder="Leave blank for Unsorted" maxlength="40" autocomplete="off"></label><label>One measurement per line<textarea id="fta" placeholder="# Coat rack&#10;Shelf opening: 24 1/4 x 11&#10;Tabletop 5' 3 x 30 x 1 1/4 (walnut)&#10;Hook gap 120mm"></textarea></label><p class="note">Start a line with # to name a project for the lines under it. Lines without a size are kept as plain text.</p><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Add these</button><button type="button" class="btn" data-a="cancel">Cancel</button></form>`}; draw(1);
 }
 function projForm(id){
   const p=id&&proj(id);
@@ -724,25 +776,34 @@ function copy(t,keep){
 let undo=null; /* clears ask once, on the button itself */
 function sure(b,fn){ if(undo===b.dataset.a){undo=null;fn();draw();} else {const was=b.textContent;undo=b.dataset.a;b.textContent='Tap again to '+(/delete/i.test(was)?'delete':'clear');setTimeout(()=>{if(undo===b.dataset.a){undo=null;if(b.isConnected)b.textContent=was;}},2500);} }
 
-function show(id){if(id==='project'&&!proj())id='sizes';cur=T[id]||['history','sizes','project'].includes(id)?id:'home';form=null;act=null;editPrices=false;draw(1);}
+function show(id){if(id==='project')id='sizes';cur=T[id]||['history','sizes'].includes(id)?id:'home';form=null;act=null;editPrices=false;draw(1);}
 function go(id){ if(location.hash.slice(1)===id||(id==='home'&&!location.hash)) return show(id); try{location.hash=id;}catch(e){show(id);} if(cur!==id) show(id); }
 addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'home'; if(id!==cur) show(id);});
 
 const A={
-  popen(id){S.curP=id;go('project');}, pform:projForm, pasteform:pasteForm,
+  pfilter(id){S.curP=id;draw();}, pform:projForm, pasteform:pasteForm,
   pdel(_,b){sure(b,()=>{S.proj=S.proj.filter(p=>p.id!==form.id);S.curP='';form=null;go('sizes');toast('Project deleted');});},
-  donetoggle(){S.showDone=!S.showDone;draw();},
-  pcopy(){copy(listText(proj()),true);},
-  madd(){if(cur==='sizes')S.curP=S.curP&&proj()?S.curP:'';newDraft();S.pad=true;go('size');},
-  medit(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);S.curP=p;S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:''};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');},
-  mdone(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);m.done=!m.done;const q=$('mq')&&$('mq').value;draw();if(q){$('mq').value=q;$('ml').innerHTML=found(q);}},
-  mdel(_,b){sure(b,()=>{const p=proj(S.draft.p)&&S.proj.find(p=>p.items.some(m=>m.id===S.draft.id))||S.proj.find(p=>p.items.some(m=>m.id===S.draft.id));if(p){p.items=p.items.filter(m=>m.id!==S.draft.id);S.curP=p.id;}S.draft=null;go('project');toast('Deleted');});},
-  sizesave(){saveSize();}, sizemore(){saveSize(1);},
-  /* from the converter or calculator: carry the number over */
+  donetoggle(id){S.doneOpen[id]=!S.doneOpen[id];draw();},
+  pcopy(){copy(listText(shown()),true);},
+  madd(){startDraft();S.pad=true;go('size');},
+  medit(x){
+    const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);
+    if(S.draft&&!S.draft.id&&(S.draft.batch.length||openFilled())) S.held={d:S.draft,v:{...st('size').v}};
+    S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:'',batch:[]};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');
+  },
+  mdone(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);m.done=!m.done;draw();},
+  mdel(_,b){sure(b,()=>{for(const p of S.proj)p.items=p.items.filter(m=>m.id!==S.draft.id);S.draft=null;go('sizes');toast('Deleted');});},
+  sizesave(){saveSize();}, sizemore(){if(stack())draw(1);},
+  bdel(i){S.draft.batch.splice(i,1);draw();},
+  /* reopen one from the stack; whatever was open goes onto the stack */
+  bedit(i){const m=S.draft.batch[i]; if(openFilled()&&!stack()) return; S.draft.batch.splice(i,1); S.draft.n=m.n;S.draft.t=m.t;st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};act='a';draw(1);},
+  /* from the converter or calculator: carry the number over, keeping any stack in progress */
   keep(){
     let a; if(cur==='convert'){const s=st();if(!last||!last.big)return;a=s.v.x.trim();if(!/mm|cm|'/.test(a))a+=s.o.u==='in'?'':s.o.u==='ft'?"'":s.o.u;}
     else{const x=last&&last.val;if(!(x>0))return toast('Only sizes above 0 can be saved');const f=toFrac(x,64);a=Math.abs(f.v-x)<1e-7?f.txt:toFrac(x,S.prec).txt;}
-    a=String(a); if(!(parseLen(a).v>0)) return toast('Only sizes above 0 can be saved'); newDraft(a,cur); go('size');
+    a=String(a); if(!(parseLen(a).v>0)) return toast('Only sizes above 0 can be saved');
+    const from=cur; startDraft(); if(openFilled()&&!stack()) return go('size');
+    S.draft.from=from; st('size').v={a}; go('size');
   },
   go, key:press, quick, copy, save:saveHist,
   field(k){act=k;S.pad=true;draw();},
@@ -762,7 +823,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 document.addEventListener('input',e=>{
   const i=e.target.id,k={dn:'n',dnp:'np',dt:'t'}[i];
   if(k&&S.draft){S.draft[k]=e.target.value;save();}
-  if(i==='mq') $('ml').innerHTML=e.target.value.trim()?found(e.target.value.trim()):projCards();
+  if(i==='mq') $('ml').innerHTML=sections(e.target.value);
 });
 /* hide the keypad and tabs while the phone's own keyboard is up */
 const typing=e=>e.target.matches&&e.target.matches('main textarea,main input:not([type=search])');

@@ -5,8 +5,9 @@ build step, and it works with the wifi off.
 
 ## Tools
 
-- **Measurements**: named sizes grouped by project, with check-off, search, copy, and
-  paste from notes (one per line, like `Shelf: 24 1/4 x 11 x 3/4 (oak)`)
+- **Measurements**: titled sizes in one list, split by project (or Unsorted), with project filters,
+  batch saving, check-off, search, copy, and paste from notes (one per line, like
+  `Shelf: 24 1/4 x 11 x 3/4 (oak)`; a line starting with # names a project)
 - **Converter**: mm, cm, inches and feet, any format in, every format out, with quick-add buttons
 - **Tape calculator**: + − × ÷ with fractions, feet and mm mixed together
 - **Equal spacing**, **Divide and center**, **Angles** (miters, tapers, square check)
