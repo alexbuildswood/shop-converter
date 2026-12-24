@@ -121,6 +121,7 @@ textarea{width:100%;min-height:200px;padding:12px;background:var(--key);border:1
 .m .bd{flex:1;padding:10px 0 10px 4px}.m .bd span{display:block;font-size:14px;color:var(--mid)}
 .m .bd b{display:block;font-size:22px;font-weight:500;line-height:1.25}.m .bd b.txt{font-size:17px}
 .m.done .bd b{text-decoration:line-through;color:var(--mid);font-weight:400}
+.dn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;font-weight:600;color:var(--mid);border-bottom:1px solid var(--line)}
 .empty{padding:28px 6px 8px;text-align:center}.empty b{font-size:20px;font-weight:600}.empty p{color:var(--mid);margin:6px 0 14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#faf9f7;padding:9px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .15s;pointer-events:none;max-width:88%}
@@ -646,7 +647,7 @@ function sizesView(M){
   const left=p.items.filter(m=>!m.done), done=p.items.filter(m=>m.done);
   $('hd').innerHTML=`<button class="ib" data-a="go" data-x="sizes" aria-label="All projects">${I(BACK)}</button><h1>${esc(p.n)}</h1><button class="tb" data-a="pform" data-x="${p.id}">Edit</button>`;
   M.innerHTML=(left.length?left.map(m=>mRow(m,p)).join(''):`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`)+'<button class="btn solid" data-a="madd">Add a measurement</button>'
-    +(done.length?`<h2>Done</h2>${done.map(m=>mRow(m,p)).join('')}`:'')
+    +(done.length?`<button class="dn" data-a="donetoggle" aria-expanded="${!!S.showDone}"><span>Done (${done.length})</span>${I(S.showDone?'M6 15l6-6 6 6':'M6 9l6 6 6-6')}</button>${S.showDone?done.map(m=>mRow(m,p)).join(''):''}`:'')
     +`<div class="two">${p.items.length?'<button class="btn" data-a="pcopy">Copy list</button>':''}<button class="btn" data-a="pasteform">Paste from notes</button></div>`
     +(p.items.length?'<p class="note">Tap a measurement to change it. Tap the box when it’s cut.</p>':'');
 }
@@ -730,6 +731,7 @@ addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'home'; if(i
 const A={
   popen(id){S.curP=id;go('project');}, pform:projForm, pasteform:pasteForm,
   pdel(_,b){sure(b,()=>{S.proj=S.proj.filter(p=>p.id!==form.id);S.curP='';form=null;go('sizes');toast('Project deleted');});},
+  donetoggle(){S.showDone=!S.showDone;draw();},
   pcopy(){copy(listText(proj()),true);},
   madd(){if(cur==='sizes')S.curP=S.curP&&proj()?S.curP:'';newDraft();S.pad=true;go('size');},
   medit(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);S.curP=p;S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:''};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');},
