@@ -129,6 +129,7 @@ textarea{width:100%;min-height:200px;padding:12px;background:var(--key);border:1
 .sec{margin:0 0 26px}.sec h2{font-size:20px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.sec h2 span{font-weight:500;font-size:15px;color:var(--mid);margin-left:8px}.sec h2 button{font-size:14px}
 .sw{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:2px solid var(--ink);margin-top:10px}.sw::-webkit-scrollbar{display:none}
 .sw::before{content:'';flex:0 0 0;scroll-snap-align:start}.sw h2{flex:0 0 100%;position:sticky;left:0;margin:0;border:0;padding:4px 0;min-height:48px}.sw .del{position:relative;z-index:1;flex:0 0 104px;scroll-snap-align:end;background:var(--accent);color:#fff;font-weight:700;text-align:center;border-radius:8px 8px 0 0}
+.sw.c{border:0;margin:0 0 10px;border-radius:12px}.sw.c .proj{flex:0 0 100%;position:sticky;left:0;margin:0}.sw.c .del{border-radius:12px}
 #toast.act{top:auto;bottom:calc(68px + env(safe-area-inset-bottom));pointer-events:auto;display:flex;align-items:center;gap:6px;width:max-content;padding:4px 4px 4px 16px}#toast:not(.on){pointer-events:none!important}#toast button{min-height:44px;padding:0 14px;color:var(--tape);font-weight:700}
 .m .bd strong{display:block;font-weight:600;font-size:17px;line-height:1.3}.m .bd strong.no{color:#857d72;font-weight:500;font-style:italic}.m.done .bd strong{color:var(--mid)}
 .add{min-height:40px;padding:0 16px;border-radius:10px;background:var(--ink);color:#faf9f7;font-weight:600;font-size:15px}
@@ -261,7 +262,7 @@ const QTR=[['4/4','1','13/16'],['5/4','1 1/4','1 1/16'],['6/4','1 1/2','1 5/16']
 
 /* ============ saved state ============ */
 const KEY='shop-converter.v2';
-const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,proj:[],curP:'',draft:null,held:null,doneOpen:{},
+const S={prec:16,pins:['convert','calc'],tools:{},hist:[],tape:[],ans:null,tally:[],prices:[],pad:true,proj:[],curP:'',draft:null,held:null,doneOpen:{},view:'cards',openP:'',
   laser:[{n:'Cut 1/16″ basswood ply',m:'cut',s:450,p:100,x:1,i:''},{n:'Photo engraving, Jarvis dither',m:'engrave',s:2000,p:60,x:1,i:.1}]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 /* Unsorted always exists. It takes in the older "Quick notes" default. */
@@ -468,7 +469,7 @@ const precRow=()=>`<div class="ol">Round to nearest</div><div class="seg">${[8,1
 function draw(top){
   save();
   const tool=T[cur], M=$('mn'), D=$('dock'); tabs(); $('app').classList.remove('typing');
-  if(cur==='sizes'){ D.hidden=true; sizesView(M); if(top)M.scrollTop=0; return; }
+  if(cur==='sizes'||cur==='project'){ D.hidden=true; sizesView(M); if(top)M.scrollTop=0; return; }
   if(cur==='home'||cur==='history'){
     D.hidden=true;
     $('hd').innerHTML=cur==='home'?`<h1>Shop tools</h1><button class="tb" data-a="go" data-x="history">History</button>`:`<button class="ib" data-a="go" data-x="home" aria-label="Back">${I('M15 5l-7 7 7 7')}</button><h1>History</h1>`;
@@ -617,12 +618,12 @@ document.addEventListener('submit',e=>{
     const groups=[[g('fn'),'']]; for(const l of $('fta').value.split(/\r?\n/)){const h=l.match(/^\s*#+\s*(.+)$/); if(h) groups.push([h[1].trim().slice(0,40),'']); else groups[groups.length-1][1]+=l+'\n';}
     const got=groups.map(([n,t])=>{const it=readNotes(t); if(n&&it.length>1&&!it[0].d.length&&it[0].n.toLowerCase()===n.toLowerCase()) it.shift(); return [n,it];}).filter(x=>x[1].length);
     const total=got.reduce((a,x)=>a+x[1].length,0); if(!total) return $('ferr').textContent='Paste at least one line';
-    let p; for(const [n,it] of got.reverse()){p=projNamed(n);p.items.push(...it);} got.length>1?S.curP='':reveal(p); form=null; go('sizes'); return toast('Added '+total);
+    let p; for(const [n,it] of got.reverse()){p=projNamed(n);p.items.push(...it);} form=null; if(got.length>1) S.curP=''; else if(S.view==='list'&&cur!=='project') reveal(p); else S.openP=p.id; go(got.length<2&&(S.view==='cards'||cur==='project')?'project':'sizes'); return toast('Added '+total);
   }
   if(!g('fn')) return $('ferr').textContent='Give it a name';
   if(form.kind==='proj'){
     const n=g('fn'); if(S.proj.some(x=>x.id!==form.id&&x.n.toLowerCase()===n.toLowerCase())) return $('ferr').textContent='You already have a project with that name';
-    if(form.id) proj(form.id).n=n; else {const p={id:uid(),n,items:[]};S.proj.unshift(p);S.curP=p.id;} form=null; go('sizes'); return;
+    if(form.id) proj(form.id).n=n; else {const p={id:uid(),n,items:[]};S.proj.unshift(p);if(S.view==='cards'){S.openP=p.id;form=null;return go('project');}S.curP=p.id;} form=null; go(cur); return;
   }
   if(form.kind==='price'){
     const p=num('fp'); if(isNaN(p)) return $('ferr').textContent='Enter a price above 0';
@@ -638,7 +639,7 @@ document.addEventListener('submit',e=>{
 /* ---- bottom tabs ---- */
 const TAB=['convert','calc'];
 function tabs(){
-  const on=TAB.includes(cur)?cur:['sizes','size'].includes(cur)?'sizes':'home';
+  const on=TAB.includes(cur)?cur:['sizes','project','size'].includes(cur)?'sizes':'home';
   $('tabs').innerHTML=[['home','Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['convert','Convert',T.convert.ic],['calc','Tape calc',T.calc.ic],['sizes','Measurements','M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v3']].map(([k,l,i])=>`<button data-a="go" data-x="${k}" ${on===k?'aria-current="page"':''}>${I(i)}${l}</button>`).join('');
 }
 
@@ -654,26 +655,52 @@ const mRow=(m,p)=>`<div class="m ${m.done?'done':''}"><button class="ck" role="c
 const listText=P=>P.map(p=>'# '+p.n+'\n'+p.items.map(m=>(m.done?'[x] ':'')+[m.n,plain(dimText(m.d))].filter(Boolean).join(': ')+(m.t?' ('+m.t+')':'')).join('\n')).join('\n\n');
 /* how many typed measurements haven't been saved yet, including a stack set aside while editing */
 const waiting=()=>{const h=S.held||(S.draft&&!S.draft.id?{d:S.draft,v:st('size').v}:null);return h?h.d.batch.length+(h.d.n.trim()||['a','b','c'].some(k=>(h.v[k]||'').trim())?1:0):0;};
-const shown=()=>proj()?[proj()]:S.proj.filter(p=>p.items.length||p.id!=='unsorted');
+const shown=()=>cur==='project'?[proj(S.openP)]:S.view==='cards'?S.proj:proj()?[proj()]:S.proj.filter(p=>p.items.length||p.id!=='unsorted');
+/* one project's rows, with Done folded away underneath */
+function body(p,it,q){
+  const left=it.filter(m=>!m.done), done=it.filter(m=>m.done), open=q||S.doneOpen[p.id];
+  return `${left.map(m=>mRow(m,p)).join('')||`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`}${done.length?`<button class="dn" data-a="donetoggle" data-x="${p.id}" aria-expanded="${!!open}"><span>Done (${done.length})</span>${I(open?'M6 15l6-6 6 6':'M6 9l6 6 6-6')}</button>${open?done.map(m=>mRow(m,p)).join(''):''}`:''}`;
+}
+const swipe=(p,inner,c='')=>p.id==='unsorted'?inner:`<div class="sw ${c}">${inner}<button class="del" data-a="pswipe" data-x="${p.id}" aria-label="Delete project ${esc(p.n)}">Delete</button></div>`;
+function cards(){
+  return S.proj.filter(p=>p.items.length||p.id!=='unsorted').map(p=>{
+    const n=p.items.length, left=p.items.filter(m=>!m.done).length;
+    const c=`<button class="proj" data-a="popen" data-x="${p.id}"><div><b>${esc(p.n)}</b><small>${n?p.items.slice(0,3).map(m=>esc(m.n)||dimText(m.d)).join(', '):'Empty'}</small></div><span>${n?(left?left+(left<n?' left':''):'Done'):''}</span>${I('M9 5l7 7-7 7')}</button>`;
+    return swipe(p,c,'c');
+  }).join('');
+}
 function sections(q){
   q=(q||'').trim().toLowerCase();
+  if(!q&&S.view==='cards') return cards();
   const hit=(m,p)=>[m.n,m.t,p.n,m.d.join(' '),plain(dimText(m.d))].join(' ').toLowerCase().includes(q);
-  const h=shown().map(p=>{
+  return shown().map(p=>{
     const it=q?p.items.filter(m=>hit(m,p)):p.items; if(q&&!it.length) return '';
-    const left=it.filter(m=>!m.done), done=it.filter(m=>m.done), open=q||S.doneOpen[p.id];
-    return `<section class="sec">${p.id==='unsorted'?'':'<div class="sw">'}<h2>${esc(p.n)}<span>${left.length||''}</span>${p.id==='unsorted'?'':`<button data-a="pform" data-x="${p.id}" aria-label="Edit ${esc(p.n)}">Edit</button>`}</h2>${p.id==='unsorted'?'':`<button class="del" data-a="pswipe" data-x="${p.id}" aria-label="Delete project ${esc(p.n)}">Delete</button></div>`}${left.map(m=>mRow(m,p)).join('')||`<p class="note">${done.length?'Everything here is done.':'Nothing here yet.'}</p>`}${done.length?`<button class="dn" data-a="donetoggle" data-x="${p.id}" aria-expanded="${!!open}"><span>Done (${done.length})</span>${I(open?'M6 15l6-6 6 6':'M6 9l6 6 6-6')}</button>${open?done.map(m=>mRow(m,p)).join(''):''}`:''}</section>`;
-  }).join('');
-  return h||'<p class="note">No matches.</p>';
+    const left=it.filter(m=>!m.done).length;
+    return `<section class="sec">${swipe(p,`<h2>${esc(p.n)}<span>${left||''}</span>${p.id==='unsorted'?'':`<button data-a="pform" data-x="${p.id}" aria-label="Edit ${esc(p.n)}">Edit</button>`}</h2>`)}${body(p,it,q)}</section>`;
+  }).join('')||'<p class="note">No matches.</p>';
+}
+function projectView(M){
+  const p=proj(S.openP);
+  $('hd').innerHTML=`<button class="ib" data-a="go" data-x="sizes" aria-label="All projects">${I(BACK)}</button><h1>${esc(p.n)}</h1>${p.id==='unsorted'?'':`<button class="tb" data-a="pform" data-x="${p.id}">Edit</button>`}`;
+  M.innerHTML=body(p,p.items)+'<button class="btn solid" data-a="madd">Add measurements</button>'
+    +`<div class="two">${p.items.length?'<button class="btn" data-a="pcopy">Copy list</button>':''}<button class="btn" data-a="pasteform">Paste from notes</button></div>`
+    +(p.items.length?'<p class="note">Tap a measurement to change it. Tap the box when it’s cut.</p>':'');
 }
 function sizesView(M){
   if(form){ $('hd').innerHTML=`<h1>${form.title}</h1>`; M.innerHTML=form.html; return; }
+  if(cur==='project') return projectView(M);
   if(S.curP&&!proj()) S.curP='';
   const n=S.proj.reduce((a,x)=>a+x.items.length,0), named=S.proj.filter(p=>p.id!=='unsorted'), any=n||named.length, un=proj('unsorted').items.length, was=$('mq')?$('mq').value:'', pend=waiting();
-  $('hd').innerHTML='<h1>Measurements</h1>'+(any?'<button class="add" data-a="madd">+ Add</button>':'');
+  $('hd').innerHTML='<h1>Measurements</h1>'+(!any?'':S.view==='cards'?'<button class="tb" data-a="pform">New project</button>':'<button class="add" data-a="madd">+ Add</button>');
   if(!any){ M.innerHTML=`<div class="empty"><b>No measurements yet</b><p>Add as many as you like, then save them together. Group them by project, or leave them unsorted.</p></div><button class="btn solid" data-a="madd">Add measurements</button><button class="btn" data-a="pasteform">Paste from my notes</button>`; return; }
   const chip=(id,l)=>`<button data-a="pfilter" data-x="${id}" aria-pressed="${S.curP===id}">${l}</button>`;
-  M.innerHTML=(pend?`<button class="btn" data-a="madd">Finish adding ${pend} unsaved</button>`:'')
-    +(n>5?'<input id="mq" type="search" placeholder="Search measurements" aria-label="Search measurements" style="margin:4px 0">':'')
+  const find=n>5?'<input id="mq" type="search" placeholder="Search measurements" aria-label="Search measurements" style="margin:4px 0 10px">':'';
+  const top=(pend?`<button class="btn" data-a="madd">Finish adding ${pend} unsaved</button>`:'')+`<div class="seg" role="group" aria-label="View">${[['cards','Projects'],['list','Full list']].map(([k,l])=>`<button data-a="view" data-x="${k}" aria-pressed="${S.view===k}">${l}</button>`).join('')}</div>`+find;
+  if(S.view==='cards'){
+    M.innerHTML=top+`<div id="ml"></div><button class="btn solid" data-a="madd">Add measurements</button><p class="note">Swipe a project left to delete it. These are saved on this device only. Full list has a Copy all button for backups.</p>`;
+    if($('mq')) $('mq').value=was; $('ml').innerHTML=sections(was); return;
+  }
+  M.innerHTML=top
     +`<div class="fl" role="group" aria-label="Filter by project">${chip('','All')}${named.map(p=>chip(p.id,esc(p.n))).join('')}${un||S.curP==='unsorted'?chip('unsorted','Unsorted'):''}<button data-a="pform">+ Project</button></div><div id="ml"></div>`
     +`<div class="two"><button class="btn" data-a="pcopy">${proj()?'Copy this list':'Copy all'}</button><button class="btn" data-a="pasteform">Paste from notes</button></div><p class="note">Tap a measurement to change it. Tap the box when it’s cut. Swipe a project’s name left to delete it. These are saved on this device only, so use Copy to keep a backup.</p>`;
   if($('mq')) $('mq').value=was;
@@ -681,7 +708,7 @@ function sizesView(M){
   const c=M.querySelector('.fl [aria-pressed=true]'); if(c) c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetWidth/2+c.offsetWidth/2;
 }
 /* The editor holds one open measurement plus a stack of finished ones, saved together. */
-function newDraft(a='',from){ S.draft={id:'',p:proj()?S.curP:'unsorted',np:'',n:'',t:'',from:from||'',batch:[]}; st('size').v={a}; }
+function newDraft(a='',from){ S.draft={id:'',p:cur==='project'?S.openP:S.view==='list'&&proj()?S.curP:'unsorted',np:'',n:'',t:'',from:from||'',batch:[]}; st('size').v={a}; }
 function startDraft(){
   if(S.held){S.draft=S.held.d;st('size').v=S.held.v;S.held=null;}
   if(!S.draft||S.draft.id||!(S.draft.batch.length||S.draft.n.trim()||Object.values(st('size').v).some(Boolean))) newDraft();
@@ -729,9 +756,9 @@ function saveSize(){
     let m; for(const x of S.proj){const i=x.items.findIndex(y=>y.id===d.id); if(i>=0){m=x.items[i]; if(x!==p){x.items.splice(i,1);p.items.push(m);} break;}}
     if(m) Object.assign(m,list[0]); else p.items.push({id:uid(),...list[0]});
   } else p.items.push(...list.map(m=>({id:uid(),...m})));
-  reveal(p);
+  if(S.view==='list'&&d.from!=='project') reveal(p); else S.openP=p.id;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
-  const back=d.from; S.draft=null; st('size').v={}; go(back||'sizes'); toast('Saved '+(list.length>1?list.length+' ':'')+'to '+p.n);
+  const back=d.from||(S.view==='cards'&&!d.id?'project':'sizes'); S.draft=null; st('size').v={}; go(back); toast('Saved '+(list.length>1?list.length+' ':'')+'to '+p.n);
 }
 /* Read typed notes: "Shelf: 24 1/4 x 11 x 3/4 (oak)", one per line. A line it can't read is kept as text. */
 function readNotes(t){
@@ -751,7 +778,7 @@ function readNotes(t){
   }).filter(Boolean);
 }
 function pasteForm(){
-  form={kind:'paste',title:'Paste from notes',html:`<form id="fm"><label>Project<input id="fn" value="${esc(proj()&&S.curP!=='unsorted'?proj().n:'')}" placeholder="Leave blank for Unsorted" maxlength="40" autocomplete="off"></label><label>One measurement per line<textarea id="fta" placeholder="# Coat rack&#10;Shelf opening: 24 1/4 x 11&#10;Tabletop 5' 3 x 30 x 1 1/4 (walnut)&#10;Hook gap 120mm"></textarea></label><p class="note">Start a line with # to name a project for the lines under it. Lines without a size are kept as plain text.</p><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Add these</button><button type="button" class="btn" data-a="cancel">Cancel</button></form>`}; draw(1);
+  form={kind:'paste',title:'Paste from notes',html:`<form id="fm"><label>Project<input id="fn" value="${esc((p=>p&&p.id!=='unsorted'?p.n:'')(cur==='project'?proj(S.openP):S.view==='list'&&proj()))}" placeholder="Leave blank for Unsorted" maxlength="40" autocomplete="off"></label><label>One measurement per line<textarea id="fta" placeholder="# Coat rack&#10;Shelf opening: 24 1/4 x 11&#10;Tabletop 5' 3 x 30 x 1 1/4 (walnut)&#10;Hook gap 120mm"></textarea></label><p class="note">Start a line with # to name a project for the lines under it. Lines without a size are kept as plain text.</p><p class="note warn" id="ferr" role="alert"></p><button class="btn solid">Add these</button><button type="button" class="btn" data-a="cancel">Cancel</button></form>`}; draw(1);
 }
 function projForm(id){
   const p=id&&proj(id);
@@ -788,23 +815,23 @@ function copy(t,keep){
 let undo=null; /* clears ask once, on the button itself */
 function sure(b,fn){ if(undo===b.dataset.a){undo=null;fn();draw();} else {const was=b.textContent;undo=b.dataset.a;b.textContent='Tap again to '+(/delete/i.test(was)?'delete':'clear');setTimeout(()=>{if(undo===b.dataset.a){undo=null;if(b.isConnected)b.textContent=was;}},2500);} }
 
-function show(id){if(id==='project')id='sizes';cur=T[id]||['history','sizes'].includes(id)?id:'home';form=null;act=null;editPrices=false;draw(1);}
+function show(id){if(id==='project'&&!proj(S.openP))id='sizes';cur=T[id]||['history','sizes','project'].includes(id)?id:'home';form=null;act=null;editPrices=false;draw(1);}
 function go(id){ if(location.hash.slice(1)===id||(id==='home'&&!location.hash)) return show(id); try{location.hash=id;}catch(e){show(id);} if(cur!==id) show(id); }
 addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'home'; if(id!==cur) show(id);});
 
 const A={
-  pfilter(id){S.curP=id;draw();}, pform:projForm, pasteform:pasteForm,
+  popen(id){S.openP=id;go('project');}, view(k){S.view=k;draw(1);}, pfilter(id){S.curP=id;draw();}, pform:projForm, pasteform:pasteForm,
   pdel(_,b){sure(b,()=>{const id=form.id;form=null;dropProj(id);});}, pswipe:dropProj,
   donetoggle(id){S.doneOpen[id]=!S.doneOpen[id];draw();},
   pcopy(){copy(listText(shown()),true);},
-  madd(){startDraft();S.pad=true;go('size');},
+  madd(){startDraft();if(cur==='project')S.draft.from='project';S.pad=true;go('size');},
   medit(x){
     const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);
     if(S.draft&&!S.draft.id&&(S.draft.batch.length||openFilled())) S.held={d:S.draft,v:{...st('size').v}};
-    S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:'',batch:[]};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');
+    S.draft={id:i,p,np:'',n:m.n,t:m.t||'',from:cur==='project'?'project':'',batch:[]};st('size').v={a:m.d[0]||'',b:m.d[1]||'',c:m.d[2]||''};go('size');
   },
   mdone(x){const [p,i]=x.split(':'),m=proj(p).items.find(y=>y.id===i);m.done=!m.done;draw();},
-  mdel(_,b){sure(b,()=>{for(const p of S.proj)p.items=p.items.filter(m=>m.id!==S.draft.id);S.draft=null;go('sizes');toast('Deleted');});},
+  mdel(_,b){sure(b,()=>{for(const p of S.proj)p.items=p.items.filter(m=>m.id!==S.draft.id);const b=S.draft.from||'sizes';S.draft=null;go(b);toast('Deleted');});},
   sizesave(){saveSize();}, sizemore(){if(stack())draw(1);},
   bdel(i){S.draft.batch.splice(i,1);draw();},
   /* reopen one from the stack; whatever was open goes onto the stack */
